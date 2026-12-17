@@ -15,5 +15,6 @@
   "sounds": "licensed: Salamander Grand Piano by Alexander Holm, CC BY 3.0 (acoustic piano); GeneralUser GS by S. Christian Collins, GeneralUser GS licence v2.0 (string ensemble). Everything else is synthesised.",
   "smk37": {
     "install": "https://williamteclado.github.io/stage37/#instalar"
-  }
+  },
+  "verify": "hub-cc17c611"
 }
