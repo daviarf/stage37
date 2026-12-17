@@ -1,0 +1,26 @@
+wait 500
+tappad 12
+wait 200
+tap OCT+
+wait 200
+expect moct 1
+tap RIGHT
+wait 100
+tap OCT-
+wait 200
+expect loct -1
+tappad 10
+wait 200
+expect loct 0
+turn ALGO 3
+wait 300
+expect transp 3
+shot p1.png
+wait 4500
+turn PRESET -5
+wait 200
+expect master 70
+turn SELECT 1
+wait 200
+expect curve 2
+shot p1b.png

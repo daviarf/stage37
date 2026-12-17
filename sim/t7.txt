@@ -1,0 +1,37 @@
+master 3600
+wait 400
+expect tone 50
+expect reverb 30
+tappad 3
+wait 300
+expect tone 15
+expect reverb 60
+turn K1 10
+wait 1200
+expect tone 35
+tappad 0
+wait 300
+expect tone 50
+expect reverb 30
+turn K1 -5
+wait 800
+expect tone 40
+tappad 3
+wait 300
+expect tone 15
+expect reverb 60
+tappad 0
+wait 300
+expect tone 50
+turn K1 10
+wait 1200
+pad 0 down
+wait 3300
+pad 0 up
+wait 200
+tappad 3
+wait 300
+tappad 0
+wait 300
+expect tone 70
+shot fab.png

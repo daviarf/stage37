@@ -1,0 +1,28 @@
+master 3600
+wait 400
+pads
+tappad 1
+wait 300
+pads
+tap GLO
+wait 300
+expect ctrl 1
+pads
+out
+tappad 0
+wait 200
+out
+tappad 1
+wait 200
+out
+tappad 3
+wait 200
+out
+tappad 2
+wait 200
+out
+pads
+tappad 2
+wait 200
+out
+shot pc.png

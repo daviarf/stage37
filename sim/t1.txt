@@ -1,0 +1,47 @@
+master 3600
+wait 300
+keybed 12 down 100
+keybed 16 down 100
+keybed 19 down 100
+wait 120
+shot 1.png
+tappad 11
+keybed 12 up
+keybed 16 up
+keybed 19 up
+wait 1700
+keybed 12 down 100
+keybed 16 down 100
+wait 500
+shot 2.png
+keybed 12 up
+keybed 16 up
+tappad 4
+wait 1700
+shot 3.png
+tappad 4
+wait 1500
+tappad 9
+wait 1500
+shot 4.png
+tappad 2
+wait 1500
+shot 5.png
+tappad 1
+wait 1500
+shot 6.png
+expect main 1
+expect layer 2
+expect organ 1
+tappad 10
+wait 100
+expect layer 255
+tappad 4
+tappad 8
+keybed 12 down 100
+wait 200
+tappad 0
+wait 200
+keybed 12 up
+wait 4000
+expect voices 0

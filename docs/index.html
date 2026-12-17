@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage 37 · firmware de palco para o SMK-37</title>
+<style>
+  :root { --fundo:#060908; --carta:#121916; --linha:#26342d; --fraco:#7d9087; --texto:#c3d2ca; --branco:#f4faf6; --verde:#2ee670; --verde2:#104a2a; --alerta:#ffb547; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:20px 16px 80px; }
+  h1 { font-size:28px; color:var(--branco); margin:0; letter-spacing:.5px; }
+  h1 b { color:var(--verde); }
+  h2 { font-size:15px; letter-spacing:1.5px; text-transform:uppercase; color:var(--verde); margin:34px 0 10px; }
+  p { margin:6px 0; }
+  .sub { color:var(--fraco); font-size:14px; }
+  button, select, input[type=file]::file-selector-button { font:inherit; }
+  button { background:var(--carta); color:var(--branco); border:1px solid var(--linha); border-radius:9px; padding:8px 14px; cursor:pointer; }
+  button:hover { border-color:var(--verde); }
+  button.forte { background:var(--verde); color:#04130a; border-color:var(--verde); font-weight:700; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button.mini { padding:4px 10px; font-size:13px; border-radius:7px; }
+  .topo { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .fora { display:none !important; }
+  .topo { position:sticky; top:0; z-index:20; background:var(--fundo); padding:10px 0; border-bottom:1px solid var(--linha); margin-bottom:6px; }
+  .logo { font-size:22px; letter-spacing:.5px; text-decoration:none; color:var(--verde); }
+  #abas { display:flex; gap:4px; flex-wrap:wrap; }
+  #abas a { color:var(--texto); text-decoration:none; padding:7px 12px; border-radius:9px; font-size:15px; }
+  #abas a:hover { background:var(--carta); }
+  #abas a.on { background:var(--verde2); color:var(--branco); font-weight:600; }
+  .som { text-align:right; }
+  #envio { display:none; position:fixed; left:50%; bottom:18px; transform:translateX(-50%); width:min(560px, calc(100% - 24px)); background:var(--carta); border:1px solid var(--verde); border-radius:14px; padding:14px 16px; z-index:40; box-shadow:0 10px 40px #000a; }
+  #envio.on { display:block; }
+  #envio > div:first-child { display:flex; justify-content:space-between; align-items:center; color:var(--branco); margin-bottom:8px; }
+  #envio progress { width:100%; height:14px; }
+  #enviotxt { font-size:14px; margin-top:8px; }
+  .logo small { font-size:12px; color:var(--fraco); font-weight:400; }
+  .heroi { padding:34px 0 10px; max-width:760px; }
+  .heroi h1 { font-size:38px; line-height:1.15; margin-bottom:14px; }
+  .heroi p { font-size:18px; margin:0 0 20px; }
+  a.botao { display:inline-block; text-decoration:none; background:var(--carta); color:var(--branco); border:1px solid var(--linha); border-radius:9px; padding:10px 18px; }
+  a.botao.forte { background:var(--verde); color:#04130a; border-color:var(--verde); font-weight:700; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin:26px 0 20px; }
+  .cards > div { background:var(--carta); border-radius:14px; padding:16px; }
+  .cards b { color:var(--branco); font-size:17px; }
+  .cards p { font-size:14.5px; color:var(--texto); margin-top:6px; }
+  .aviso { background:#2a2110; border:1px solid #5a4416; color:#ffe2ad; border-radius:10px; padding:11px 14px; font-size:14.5px; }
+  h3 { color:var(--branco); font-size:17px; margin:24px 0 6px; }
+  section p { max-width:820px; }
+  .passos { max-width:820px; padding-left:22px; }
+  .passos li { margin:7px 0; }
+  .tab { border-collapse:collapse; width:100%; max-width:860px; font-size:14.5px; }
+  .tab td { border-bottom:1px solid var(--linha); padding:8px 10px 8px 0; vertical-align:top; }
+  .tab td:first-child { color:var(--branco); font-weight:600; width:34%; }
+  section a, .rodape a { color:var(--verde); }
+  .rodape { margin:44px 0 8px; font-size:12px; opacity:.6; line-height:1.5; }
+  .status { font-size:13px; color:var(--fraco); }
+  .status b { color:var(--verde); font-weight:600; }
+  .pads { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .pad { background:var(--carta); border:2px solid transparent; border-radius:14px; padding:12px 12px 10px; min-height:104px; cursor:pointer; position:relative; text-align:left; }
+  .pad.sel { border-color:var(--verde); }
+  .pad.cam { border-color:var(--verde2); box-shadow:inset 0 0 0 1px var(--verde2); }
+  .pad .n { font-size:12px; color:var(--fraco); letter-spacing:1px; }
+  .pad .nome { font-size:20px; font-weight:800; color:var(--branco); line-height:1.15; margin-top:4px; word-break:break-word; }
+  .pad .tipo { font-size:12px; color:var(--fraco); margin-top:3px; }
+  .pad .x { position:absolute; top:6px; right:6px; padding:0 7px; font-size:15px; border-radius:6px; background:transparent; border-color:transparent; color:var(--fraco); }
+  .pad.vazio { border:2px dashed var(--linha); opacity:.8; }
+  .pad.vazio .nome { color:var(--verde); font-weight:600; }
+  .barra { height:10px; background:var(--carta); border-radius:5px; overflow:hidden; margin:12px 0 4px; }
+  .barra i { display:block; height:100%; background:var(--verde); width:0; }
+  .barra i.cheio { background:var(--alerta); }
+  .barra.mem { display:flex; }
+  .barra.mem i#sf2novo { background:var(--branco); opacity:.85; }
+  .barra.mem i#sf2novo.cheio { background:var(--alerta); opacity:1; }
+  .tam { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0; }
+  .tam button { padding:4px 10px; font-size:13px; }
+  .tam button.on { background:var(--verde); color:#000; }
+  .linha { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .lib { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:8px; }
+  .item { background:var(--carta); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
+  .item { cursor:pointer; border:2px solid transparent; }
+  .item:hover { border-color:var(--linha, #2a3350); }
+  .item.on { border-color:var(--verde, #2ee670); }
+  .item b { color:var(--branco); font-size:16px; }
+  .item span { font-size:13px; color:var(--fraco); }
+  .item .bt { display:flex; gap:6px; margin-top:2px; }
+  .cats { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-bottom:12px; }
+  .catb { text-align:left; padding:10px 12px; border-radius:12px; display:flex; flex-direction:column; gap:2px; }
+  .catb b { color:var(--branco); font-size:14px; }
+  .catb span { color:var(--fraco); font-size:12px; }
+  .catb.on { border-color:var(--verde); background:var(--verde2); }
+  .cat { font-size:13px; color:var(--texto); margin:16px 0 6px; font-weight:700; }
+  .imp { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; }
+  .imp > div { background:var(--carta); border-radius:12px; padding:14px; }
+  .imp b { color:var(--branco); }
+  input[type=file] { color:var(--fraco); font-size:13px; max-width:100%; margin-top:8px; }
+  input[type=range] { accent-color:var(--verde); }
+  select, input[type=search] { background:var(--fundo); color:var(--branco); border:1px solid var(--linha); border-radius:8px; padding:6px 8px; }
+  #sf2box { margin-top:10px; display:none; }
+  #sf2lista { width:100%; margin:8px 0; }
+  .aviso { color:var(--alerta); font-size:13px; }
+  /* o SMK-37 desenhado: rodas, visor, botoes giratorios, 16 pads, faders e 37 teclas, na ordem do teclado de verdade */
+  .smkrola { overflow-x:auto; padding-bottom:4px; }
+  #smk { min-width:860px; background:linear-gradient(#eceeeb, #dcdfdb); border-radius:14px; padding:16px 16px 14px; color:#3b423e; user-select:none; box-shadow:0 10px 30px #000a; }
+  #smk .cima { display:grid; grid-template-columns:92px 128px minmax(0, 1fr) 212px; gap:14px; align-items:start; margin-bottom:14px; }
+  #smk .rot { font-size:9px; letter-spacing:.8px; text-align:center; color:#59625d; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+  #smk .rodas { display:flex; gap:8px; justify-content:center; }
+  #smk .roda { width:34px; height:104px; margin:4px auto 0; border-radius:12px; background:linear-gradient(90deg, #111 0, #3a3d3b 45%, #111 100%); position:relative; cursor:ns-resize; touch-action:none; }
+  #smk .roda i { position:absolute; left:3px; right:3px; height:7px; margin-top:-3px; border-radius:3px; background:var(--verde); box-shadow:0 0 8px var(--verde); }
+  #smk .marca { margin-top:10px; font-weight:800; letter-spacing:1px; font-size:17px; text-align:center; color:#2b302d; }
+  #smk .visor { background:#050706; border-radius:8px; height:112px; padding:9px 10px; color:#cfe; font-size:11px; line-height:1.35; overflow:hidden; border:2px solid #1b1f1d; }
+  #smk .visor b { display:block; color:var(--verde); font-size:10px; letter-spacing:2px; }
+  #smk .visor strong { display:block; color:#fff; font-size:17px; line-height:1.15; margin:3px 0 2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #smk .visor span { display:block; color:#8fb3a0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #smk .knobs, #smk .dpads { display:grid; grid-template-columns:repeat(8, minmax(0, 1fr)); gap:8px; }
+  #smk .kn .rot, #smk .fd .rot { overflow:hidden; text-overflow:ellipsis; }
+  .ctl label.fica select { width:auto; }
+  #smk .kn { text-align:center; touch-action:none; cursor:ns-resize; }
+  #smk .kn u { display:block; width:38px; height:38px; margin:2px auto 3px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #4a4d4b, #111 70%); position:relative; box-shadow:0 2px 4px #0006; }
+  #smk .kn u:after { content:""; position:absolute; left:50%; top:4px; width:3px; height:12px; margin-left:-1.5px; border-radius:2px; background:#fff; }
+  #smk .kn.morto { opacity:.38; cursor:default; }
+  #smk .dpads { margin-top:10px; grid-auto-rows:54px; }
+  .ctl label:not(.fica) { display:none !important; }   /* estes controles ja estao no desenho: ficam so guardando o valor */
+  #smk .dp { position:relative; }
+  #smk .dp em { position:absolute; right:1px; top:-1px; font-style:normal; font-size:14px; line-height:1; padding:2px 4px; opacity:.55; }
+  #smk .dp em:hover { opacity:1; color:#b00020; }
+  #smk .dp small + small { font-weight:500; opacity:.75; }
+  #smk .dp { border-radius:6px; background:#cfd6d1; border:1px solid #b9c1bc; cursor:pointer; padding:3px 4px; font-size:9px; line-height:1.15; color:#56605a; overflow:hidden; text-align:left; font-weight:700; }
+  #smk .dp small { display:block; font-weight:600; font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #smk .dp.tem { background:#a9dcbc; border-color:#86c9a0; color:#1d4a30; }
+  #smk .dp.baixo.tem { background:#bfe3e6; border-color:#9dcfd4; color:#1e4a50; }
+  #smk .dp.on { background:var(--verde); border-color:#fff; color:#03170a; box-shadow:0 0 14px var(--verde); }
+  #smk .dp.baixo.on { background:#bffff0; box-shadow:0 0 14px #bffff0; color:#06302a; }
+  #smk .faders { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+  #smk .fd { text-align:center; touch-action:none; cursor:ns-resize; }
+  #smk .fd u { display:block; width:6px; height:84px; margin:4px auto 0; background:#1a1d1b; border-radius:3px; position:relative; }
+  #smk .fd u i { position:absolute; left:-9px; width:24px; height:12px; margin-top:-6px; border-radius:3px; background:linear-gradient(#555, #1c1c1c); border-top:2px solid var(--verde); }
+  #smk .botoes { display:grid; grid-template-columns:repeat(6, 1fr); gap:3px; margin-top:12px; background:#1a1d1b; padding:5px; border-radius:7px; }
+  #smk .botoes button { padding:5px 0; font-size:7px; line-height:1; border-radius:3px; background:#2c302e; color:#cfd6d1; border:0; letter-spacing:.2px; }
+  #smk .botoes button.on { background:var(--verde); color:#03170a; }
+  #smk .botoes.b6 { grid-template-columns:repeat(2, 1fr); margin-top:8px; }
+  #smk .botoes.b6 button { padding:6px 0; font-size:8px; }
+  #smk.ctrl .dp.tem, #smk.ctrl .dp { background:#cfd6d1; border-color:#b9c1bc; color:#3b423e; box-shadow:none; }
+  #smk.ctrl .dp.lig { background:var(--verde); color:#03170a; }
+  #ctlpanel { display:none; background:var(--carta); border-radius:12px; padding:14px; margin-top:12px; }
+  #ctlpanel.on { display:block; }
+  #ctlpanel .gr { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:6px 14px; margin:6px 0 14px; }
+  #ctlpanel .it { display:flex; flex-wrap:wrap; gap:5px; align-items:center; font-size:13px; }
+  #ctlpanel .it b { flex:none; width:54px; white-space:nowrap; color:var(--branco); font-weight:600; }
+  #ctlpanel input, #ctlpanel select { background:var(--fundo); color:var(--branco); border:1px solid var(--linha); border-radius:6px; padding:3px 4px; font:inherit; font-size:13px; }
+  #ctlpanel input { width:52px; }
+  #ctlpanel .par { display:inline-flex; gap:5px; align-items:center; }
+  #ctlpanel select.cor { color:#04120a; font-weight:700; width:86px; }
+  #ctlpanel .gr.pads { grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:10px 14px; }
+  #corpad { align-items:center; gap:6px; margin:8px 0 2px; min-height:26px; }
+  button.cor { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+  button.cor.on { border-color:#fff; box-shadow:0 0 0 2px var(--fundo), 0 0 0 4px #fff; }
+  #tecl { position:relative; height:150px; user-select:none; touch-action:none; }
+  #tecl .w { position:absolute; top:0; bottom:0; background:#e9efe9; border:1px solid #060908; border-radius:0 0 6px 6px; }
+  #tecl .b { position:absolute; top:0; height:62%; background:#0b100e; border:1px solid #060908; border-radius:0 0 5px 5px; z-index:2; }
+  #tecl .on { background:var(--verde) !important; }
+  .ctl { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px 18px; margin-top:12px; }
+  .ctl label { font-size:13px; color:var(--fraco); display:flex; flex-direction:column; gap:2px; }
+  #msg { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--carta); border:1px solid var(--verde); color:var(--branco); padding:10px 16px;
+    border-radius:10px; display:none; max-width:90vw; z-index:9; }
+  @media (max-width:700px) { .pads { grid-template-columns:repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <a class="logo" href="#inicio"><b>STAGE 37</b> <small>v1.0</small></a>
+    <nav id="abas"><a href="#inicio">Início</a><a href="#timbres">Timbres</a><a href="#controlador">Controlador</a><a href="#instalar">Instalar</a><a href="#manual">Manual</a><a href="#sobre">Sobre</a></nav>
+    <div class="som"><button class="forte" id="ligar">Conectar teclado</button><div class="status" id="status">Nenhum teclado conectado</div></div>
+  </header>
+
+  <section data-aba="inicio">
+    <div class="heroi">
+      <h1>Seu SMK-37 vira um teclado de palco.</h1>
+      <p>O <b>Stage 37</b> é um firmware gratuito e aberto para o M-VAVE SMK-37 Pro. Você escolhe até 8 timbres, um para cada pad, soma dois em layer e ainda usa o teclado como controlador MIDI. Tudo montado aqui no site, do seu jeito.</p>
+      <div class="linha"><a class="botao forte" href="#timbres">Montar o meu Stage 37</a><a class="botao" href="#instalar">Como instalar</a></div>
+    </div>
+    <div class="cards">
+      <div><b>8 timbres nos pads</b><p>Piano, pianos elétricos e DX, órgão com Leslie, strings, pads, solos de synth, flauta, marimba e mais. Aperte o pad e toque.</p></div>
+      <div><b>Layer</b><p>Os pads de baixo somam um segundo timbre ao primeiro. Volume, cutoff, reverb e oitava separados para cada camada.</p></div>
+      <div><b>Modo controlador</b><p>O botão GLOBE transforma o teclado em controlador MIDI por USB: você define o que cada knob, fader e pad manda.</p></div>
+      <div><b>Do seu jeito</b><p>Traga timbres de DX7 (.syx), SoundFont (.sf2) ou de um áudio, escolha a cor de cada pad e salve configurações diferentes para cada show.</p></div>
+      <div><b>Ouça antes</b><p>O som desta página é o mesmo motor que roda dentro do teclado. Dá para tocar pelo computador ou com o próprio SMK-37 ligado no USB.</p></div>
+      <div><b>Aberto e gratuito</b><p>Software livre (GPL-3.0), feito sobre o trabalho de outros projetos abertos. Os créditos estão na aba Sobre.</p></div>
+    </div>
+    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Feito para o <b>SMK-37 Pro</b>. Instale por sua conta e sempre com backup: a aba Instalar mostra como. Esta é a versão 1.0: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
+  </section>
+
+  <div data-aba="timbres controlador">
+  <h2 data-aba="timbres">Seu SMK-37</h2>
+  <h2 data-aba="controlador">Modo controlador</h2>
+  <p class="sub" data-aba="controlador" style="margin:-4px 0 10px">Aqui você define o que o teclado manda por MIDI quando o botão GLOBE está ligado. O desenho mostra o que cada pad, knob e fader vai mandar; edite no painel logo abaixo. O mapa vai junto no arquivo de instalação.</p>
+  <p class="sub" data-aba="timbres" style="margin:-4px 0 10px">Pads de cima escolhem o timbre, pads de baixo o layer (segundo timbre somado). Use de 1 a 8 pads: pad livre não gasta memória, e o × tira o timbre. Pitch, modulation, knobs e faders funcionam (arraste para cima e para baixo). Toque com o mouse, com as teclas do computador (A W S E D F T G Y H U J K) ou ligue o SMK-37 pelo cabo USB.</p>
+  <div class="pads" id="pads" style="display:none"></div>
+  <div class="smkrola"><div id="smk">
+    <div class="cima">
+      <div>
+        <div class="rodas"><div><div class="rot">Pitch</div><div class="roda" id="r_pitch"><i></i></div></div><div><div class="rot">Mod</div><div class="roda" id="r_mod"><i></i></div></div></div>
+        <div class="marca">SMK-37</div>
+      </div>
+      <div><div class="visor" id="visor"></div><div class="botoes b6" id="botoes2"></div></div>
+      <div><div class="knobs" id="knobs"></div><div class="dpads" id="dpads"></div></div>
+      <div><div class="faders" id="faders"></div><div class="botoes" id="botoes"></div></div>
+    </div>
+    <div id="tecl"></div>
+  </div></div>
+  <div id="corpad" class="linha" data-aba="timbres"></div>
+  <div class="barra" data-aba="timbres"><i id="uso"></i></div>
+  <div class="linha sub" data-aba="timbres"><span id="usotxt"></span>
+    <label style="display:none">Layer para testar: <select id="camada"></select></label>
+  </div>
+  <div id="ctlpanel">
+    <div class="linha" style="justify-content:space-between"><b style="color:var(--branco)">Modo controlador: o que cada controle manda por MIDI</b><button class="mini" id="ctlpad">Voltar ao padrão</button></div>
+    <p class="sub">No teclado, o botão GLOBE entra e sai deste modo; o som interno fica mudo e os controles mandam MIDI. As teclas mandam notas no canal 1. Pads: Note manda a nota; CC Momentary manda 127 ao apertar e 0 ao soltar; CC Toggle alterna entre 127 e 0 a cada toque; Program Change manda o número do programa (1 a 128) e, se você preencher, o banco antes dele (MSB e LSB; em branco não manda). A cor é a da luz do pad neste modo. O mapa vai junto quando você envia para o teclado.</p>
+    <div class="linha" style="margin:10px 0 14px">
+      <input type="text" id="mapanome" placeholder="Nome do mapa (ex.: XPS-10)" maxlength="40" style="flex:1; min-width:200px; padding:9px 12px; border-radius:9px; border:1px solid var(--linha); background:var(--fundo); color:var(--branco); font:inherit">
+      <button id="mapasalvar" class="forte">Salvar mapa</button>
+      <button id="mapaabrir">Abrir mapa</button>
+      <input type="file" id="f_mapa" style="display:none">
+    </div>
+    <p class="sub">Salve um mapa para cada teclado, módulo ou programa que você controla e abra quando precisar. O mapa que estiver aqui na hora de instalar é o que vai para o teclado.</p>
+    <div class="sub">Pads (em cima 1 a 8, embaixo 9 a 16)</div><div class="gr pads" id="ctl_p"></div>
+    <div class="sub">Knobs (o knob 5 não manda MIDI)</div><div class="gr" id="ctl_k"></div>
+    <div class="sub">Faders</div><div class="gr" id="ctl_f"></div>
+    <div class="linha" style="margin-top:16px"><button class="forte enviar">Enviar para o teclado</button><span class="sub noteclado"></span></div>
+  </div>
+  <div class="ctl" data-aba="timbres">
+    <label>Cutoff 1 <input type="range" id="c_tone" min="0" max="100" value="50"></label>
+    <label id="l_tone2">Cutoff do layer <input type="range" id="c_tone2" min="0" max="100" value="50"></label>
+    <label id="l_rel">Release do piano <input type="range" id="c_rel" min="0" max="100" value="25"></label>
+    <label><span id="fxnome">Efeito</span> <input type="range" id="c_fx" min="0" max="100" value="50"></label>
+    <label>Reverb 1 <input type="range" id="c_rev" min="0" max="100" value="30"></label>
+    <label>Reverb do layer <input type="range" id="c_rev2" min="0" max="100" value="30"></label>
+    <label>Volume do layer <input type="range" id="c_cam" min="0" max="100" value="60"></label>
+    <label>Oitava <select id="c_oct" style="width:90px"><option value="-24">-2</option><option value="-12">-1</option><option value="0" selected>0</option><option value="12">+1</option><option value="24">+2</option></select></label>
+    <label>Leslie do órgão <select id="c_les"><option value="0">Lento</option><option value="1">Rápido</option></select></label>
+  </div>
+
+  </div>
+
+  <div data-aba="timbres">
+  <h2>Biblioteca</h2>
+  <p class="sub">Clique numa categoria para ver os timbres dela. Clique num timbre para tocá-lo nas teclas antes de decidir. "Pôr no pad" coloca o timbre no pad que está marcado em verde.</p>
+  <div id="lib"></div>
+
+  <h2>Trazer timbres de fora</h2>
+  <div class="imp">
+    <div>
+      <b>DX7 (.syx)</b>
+      <p class="sub">Bancos de 32 timbres do Yamaha DX7. Cada timbre ocupa menos de 1 KB.</p>
+      <input type="file" id="f_syx" accept=".syx,.SYX">
+    </div>
+    <div>
+      <b>SoundFont (.sf2)</b>
+      <p class="sub">O site encolhe o timbre para caber no teclado. Órgãos, pads, cordas e sintetizadores ficam bons.</p>
+      <input type="file" id="f_sf2" accept=".sf2,.SF2">
+      <div id="sf2box">
+        <input type="search" id="sf2busca" placeholder="Procurar timbre">
+        <select id="sf2lista" size="7"></select>
+        <div class="sub" style="margin-top:10px">Tamanho que o timbre vai ocupar: <b id="sf2kbt">120 KB</b></div>
+        <div class="tam" id="sf2tam"><button data-kb="40">40</button><button data-kb="80">80</button><button data-kb="120">120</button><button data-kb="200">200</button><button data-kb="300">300</button><button data-kb="400">400</button></div>
+        <input type="range" id="sf2kb" min="20" max="415" step="5" value="120" style="width:100%">
+        <div class="barra mem"><i id="sf2uso"></i><i id="sf2novo"></i></div>
+        <div class="sub" id="sf2mem"></div>
+        <div class="linha" style="margin-top:8px"><button id="sf2conv" class="forte">Converter</button><button id="sf2max">Usar todo o espaço livre</button></div>
+      </div>
+    </div>
+    <div>
+      <b>Áudio (.wav, .mp3)</b>
+      <p class="sub">Uma nota gravada vira um timbre. O site descobre a nota e cria a repetição do som.</p>
+      <label class="sub">Tamanho: <b id="aukbt">40 KB</b><br><input type="range" id="aukb" min="10" max="150" value="40" style="width:100%"></label>
+      <input type="file" id="f_au" accept="audio/*,.wav,.mp3,.flac,.ogg">
+    </div>
+  </div>
+
+  <h2>Suas configurações</h2>
+  <p class="sub">Guarde no computador ou no celular o que você montou (os 8 pads, o layer e o mapa do controlador), uma configuração para cada música ou cada tipo de show. Depois é só abrir o arquivo aqui para continuar de onde parou.</p>
+  <div class="linha">
+    <input type="text" id="cfgnome" placeholder="Nome (ex.: Culto de domingo)" maxlength="40" style="flex:1; min-width:200px; padding:9px 12px; border-radius:9px; border:1px solid var(--linha); background:var(--carta); color:var(--branco); font:inherit">
+    <button id="cfgsalvar">Salvar configuração</button>
+    <button id="cfgabrir">Abrir configuração</button>
+    <button id="cfgzera" class="mini">Recomeçar do padrão</button>
+    <input type="file" id="f_cfg" style="display:none">
+  </div>
+
+  <h2>Enviar para o teclado</h2>
+  <p class="sub">Terminou de montar? Ligue o SMK-37 Pro pelo cabo USB e envie. O site grava o Stage 37 com estes timbres, as cores e o mapa do controlador. Funciona no Chrome ou no Edge, no computador e no Android; leva alguns minutos e o teclado reinicia sozinho.</p>
+  <div class="linha"><button class="forte enviar">Enviar para o teclado</button><a href="#instalar" class="sub">Outras formas de instalar e o que fazer se der errado</a></div>
+  <p class="sub noteclado"></p>
+
+  </div>
+
+  <section data-aba="instalar">
+    <h2>Instalar no teclado</h2>
+    <p class="aviso"><b>Antes de tudo:</b> o Stage 37 é um firmware não oficial, feito para o <b>SMK-37 Pro</b>, e você instala por sua conta. Faça o backup do seu teclado antes. Com o backup guardado, dá para voltar ao que era.</p>
+    <h3>Opção A: direto por aqui, pelo cabo USB</h3>
+    <p class="sub">Funciona no <b>Chrome</b> ou <b>Edge</b>, no computador e no <b>celular Android</b> (com um adaptador USB-OTG, se precisar). <b>No iPhone e no iPad não funciona</b>: o navegador deles não deixa falar com o teclado. O site grava o Stage 37 com os 8 pads, as cores e o mapa do controlador que você montou nas abas Timbres e Controlador.</p>
+    <ol class="passos">
+      <li>Ligue o SMK-37 Pro pelo cabo USB e feche outros programas que usem o teclado.</li>
+      <li>Clique em <b>Instalar no teclado</b>. O navegador pede permissão para usar MIDI: permita.</li>
+      <li>Espere a barra chegar ao fim, sem mexer no cabo e sem sair desta página. Leva alguns minutos.</li>
+    </ol>
+    <div class="linha"><button id="instalar" class="forte">Instalar no teclado</button><progress id="instbar" max="100" value="0" style="flex:1; min-width:180px; height:14px"></progress></div>
+    <p id="inststatus" class="sub" aria-live="polite">Pronto para instalar.</p>
+    <p class="sub">Por este caminho não há backup do firmware que está no teclado. Se a gravação parar no meio, o teclado fica esperando em modo de atualização: ligue o cabo de novo e clique outra vez em Instalar, que ela continua de onde parou.</p>
+    <h3>Opção B: pelo M-Flasher, no computador</h3>
+    <p class="sub">É o caminho mais seguro, porque faz backup antes. O M-Flasher é um programa gratuito que grava firmware no SMK-37 pelo cabo USB e fala direto com o chip, então funciona mesmo se algo der errado.</p>
+    <div class="linha">
+      <button id="baixarfw">Baixar o firmware com os seus timbres (.fwsc)</button>
+      <button id="baixar">Só o banco (.plb)</button>
+    </div>
+    <ol class="passos">
+      <li>Baixe o arquivo <b>.fwsc</b> no botão acima.</li>
+      <li>Ligue o SMK-37 no computador pelo USB e abra o <b>M-Flasher</b>.</li>
+      <li>Clique em <b>DOWNLOAD MODE</b>. O teclado reinicia no modo de gravação; nada é gravado ainda.</li>
+      <li>Clique em <b>BACKUP FULL FLASH</b> e espere terminar. Guarde esse backup: é ele que traz o seu teclado de volta.</li>
+      <li><b>Recomendado:</b> instale o <b>m-bootloader</b> em <b>FLASH BOOTLOADER</b>. Com ele, se um firmware não ligar, basta segurar <b>SEQ REC</b> ao ligar o teclado para voltar ao modo de gravação.</li>
+      <li>Clique em <b>FLASH FIRMWARE</b>, escolha o arquivo <b>.fwsc</b> e depois em <b>REVIEW &amp; FLASH</b>. Não mexa no cabo até terminar.</li>
+    </ol>
+    <h3>Trocar de timbres depois</h3>
+    <p class="sub">É o mesmo caminho: monte outra combinação na aba Timbres e instale de novo por cima, pela opção A ou B. Use <b>Salvar configuração</b> na aba Timbres para guardar cada montagem (uma para cada show, por exemplo) e abrir de novo quando quiser.</p>
+    <h3>Voltar ao firmware original</h3>
+    <p class="sub">No M-Flasher, use <b>RESTORE FULL FLASH</b> com o backup que você fez, ou grave em FLASH FIRMWARE o arquivo oficial da M-VAVE para o SMK-37 Pro.</p>
+    <h3>Se algo der errado</h3>
+    <p class="sub">Se o visor mostrar <b>SEM TIMBRES: INSTALE PELO SITE</b>, o firmware ligou mas não achou os timbres: baixe o arquivo de novo e grave outra vez. Se o teclado não ligar, entre no modo de gravação (com o m-bootloader, segure SEQ REC ao ligar) e restaure o backup.</p>
+  </section>
+
+  <section data-aba="manual">
+    <h2>Manual rápido</h2>
+    <h3>Pads</h3>
+    <table class="tab">
+      <tr><td>Pads de cima (1 a 8)</td><td>Escolhem o timbre.</td></tr>
+      <tr><td>Pads de baixo</td><td>Ligam o layer: somam aquele timbre ao principal. Apertar de novo desliga.</td></tr>
+      <tr><td>Segurar o pad do timbre por 3 segundos</td><td>Salva os ajustes daquele timbre (cutoff, efeito, reverb, release, oitava e volume). O visor mostra AJUSTES SALVOS.</td></tr>
+      <tr><td>Segurar as duas setas por 3 segundos</td><td>Apaga o que foi salvo no timbre atual e ele volta ao padrão de fábrica.</td></tr>
+    </table>
+    <p class="sub">Sem salvar, cada timbre volta ao padrão de fábrica toda vez que você troca de timbre. Ao desligar e ligar, o teclado volta como estava.</p>
+    <h3>Knobs</h3>
+    <table class="tab">
+      <tr><td>Knob 1</td><td>Cutoff (brilho) do timbre principal.</td></tr>
+      <tr><td>Knob 2</td><td>Cutoff do layer.</td></tr>
+      <tr><td>Knob 3</td><td>Release do piano (quanto a nota demora para sumir).</td></tr>
+      <tr><td>Knob 4</td><td>Efeito do timbre: Chorus, Tremolo, Leslie ou Abertura, conforme o timbre.</td></tr>
+      <tr><td>Knob 5</td><td>Tamanho da sala do reverb, de sala curta a catedral. Só muda depois que você mexe nele.</td></tr>
+      <tr><td>Knob 6</td><td>Toque: a sensibilidade das teclas (leve, normal, pesado ou fixo).</td></tr>
+      <tr><td>Knob 7</td><td>Transpose, de −12 a +12 semitons. O visor mostra TOM enquanto estiver ligado.</td></tr>
+      <tr><td>Knob 8</td><td>Volume master.</td></tr>
+    </table>
+    <p class="sub">A tela mostra os knobs 1 a 4. O botão <b>KNOB BANK</b> troca para os knobs 5 a 8, e de volta. Mexer em um knob que não está na tela mostra o valor dele na faixa de cima.</p>
+    <h3>Faders</h3>
+    <table class="tab">
+      <tr><td>Fader 1</td><td>Volume do timbre principal.</td></tr>
+      <tr><td>Fader 2</td><td>Volume do layer.</td></tr>
+      <tr><td>Fader 3</td><td>Reverb do timbre principal.</td></tr>
+      <tr><td>Fader 4</td><td>Reverb do layer.</td></tr>
+    </table>
+    <h3>Botões</h3>
+    <table class="tab">
+      <tr><td>Setas &lt; e &gt;</td><td>Com layer ligado, escolhem qual camada o knob 4 (efeito) e os botões de oitava ajustam.</td></tr>
+      <tr><td>OCTAVE − e +</td><td>Oitava só da camada escolhida pelas setas (de −2 a +2); o botão fica aceso enquanto a oitava estiver alterada. Todo timbre vem na oitava normal: para um timbre abrir sempre em outra oitava, ajuste e segure o pad dele por 3 segundos. No modo controlador, a oitava das teclas.</td></tr>
+      <tr><td>KNOB BANK</td><td>Troca o que a tela mostra: knobs 1 a 4 ou knobs 5 a 8.</td></tr>
+      <tr><td>GLOBE</td><td>Entra e sai do modo controlador.</td></tr>
+      <tr><td>NOTE REPEAT</td><td>Leslie do órgão: lento ou rápido.</td></tr>
+      <tr><td>PATCH</td><td>Mostra no visor a carga do processador, as notas soando e as falhas de som.</td></tr>
+      <tr><td>Roda de modulação</td><td>Vibrato. Nos pads e strings, também abre o filtro.</td></tr>
+    </table>
+    <h3>Layer: o que esperar</h3>
+    <p class="sub">O layer soma dois timbres, e isso dobra o trabalho do processador do teclado. Piano com strings, pads ou flauta toca bem. O <b>órgão com Leslie</b> é o timbre mais pesado: sozinho vai tranquilo, mas somado a piano ou DX, com acordes cheios ou pedal, pode dar pequenos estalos. Nesses casos, toque menos notas ao mesmo tempo ou use o órgão sozinho.</p>
+    <h3>Modo controlador</h3>
+    <p class="sub">O som interno fica mudo e o teclado manda MIDI por USB. As teclas mandam notas no canal 1. Cada pad pode mandar nota, CC enquanto aperta, CC liga/desliga ou Program Change (com banco MSB e LSB, se você quiser), e tem a sua cor. Knobs e faders mandam o CC que você escolher na aba Controlador.</p>
+  </section>
+
+  <section data-aba="sobre">
+    <h2>Sobre</h2>
+    <p>O Stage 37 foi criado por <b>William Teclado</b> (@williamteclado), músico e criador de conteúdo sobre teclados, para ter no SMK-37 os timbres que um tecladista usa no palco: piano, pianos elétricos, órgão, strings e pads, com layer e um modo controlador de verdade.</p>
+    <p class="sub">Achou um problema ou tem uma ideia? Fale com o William pelos canais @williamteclado ou abra um relato no <a href="https://github.com/williamteclado/stage37/issues" target="_blank" rel="noopener">GitHub do projeto</a>.</p>
+    <h3>Versão 1.0</h3>
+    <p class="sub">Primeira versão pública. Traz 8 timbres nos pads com layer, ajustes salvos por timbre, reverb com tamanho de sala, transpose, oitava por camada, modo controlador com Program Change e cores nos pads, e este site para montar os timbres e instalar o firmware.</p>
+    <p class="sub"><b>Limitação conhecida:</b> o processador do SMK-37 é pequeno. Um timbre por vez toca sem problemas; em layer, as combinações mais pesadas (principalmente <b>órgão com Leslie somado a piano ou DX</b>, com muitas notas ou pedal) podem dar pequenos estalos. Estamos trabalhando para resolver isso nas próximas versões.</p>
+    <p class="sub">Ainda não tem: MIDI por Bluetooth, edição do synth no próprio teclado e vários mapas de controlador no teclado. Ficam para as próximas versões.</p>
+    <h3>De quem é cada parte</h3>
+    <table class="tab">
+      <tr><td>Órgão e Leslie</td><td>OrganVave, de Guilherme Ruppert, com o gerador de rodas e a caixa rotativa do setBfree (Fredrik Kilander, Robin Gareus, Will Panther e outros).</td></tr>
+      <tr><td>Piano elétrico</td><td>Frodhes, de Leonardo Mirabal.</td></tr>
+      <tr><td>Sintetizador e seus timbres</td><td>FMini-1, de Guilherme Ruppert.</td></tr>
+      <tr><td>Funções de base do sintetizador</td><td>Felucca-Engines, de Leo Kuroshita (Hügelton Instruments).</td></tr>
+      <tr><td>Plataforma do teclado</td><td>fm1-base e felucca-bsp.</td></tr>
+      <tr><td>Piano acústico (gravações)</td><td>Salamander Grand Piano, de Alexander Holm.</td></tr>
+      <tr><td>Timbres gravados de strings</td><td>GeneralUser GS, de S. Christian Collins.</td></tr>
+      <tr><td>Reverb</td><td>Reverb do Clouds, de Émilie Gillet (Mutable Instruments), na versão Oliverb do Parasites, de Matthias Puech.</td></tr>
+      <tr><td>Motor, camadas, efeitos, telas, modo controlador e este site</td><td>William Teclado.</td></tr>
+    </table>
+    <p class="sub">O Stage 37 é software livre sob a licença GPL-3.0: pode usar, estudar, mudar e repassar, desde que o código-fonte acompanhe, sob a mesma licença. <a href="CREDITOS.md">Créditos completos</a> · <a href="LICENSE.txt">Licença</a> · <a href="https://github.com/williamteclado/stage37" target="_blank" rel="noopener">Código-fonte no GitHub</a></p>
+    <p class="sub">M-VAVE e SMK-37 são marcas dos seus donos. Este projeto não tem ligação com a M-VAVE.</p>
+  </section>
+
+<p class="rodape">Stage 37 é um firmware não oficial, sem ligação com a M-VAVE, e é software livre (GPL-3.0). O órgão vem do OrganVave e o sintetizador do FMini-1, de Guilherme Ruppert; o piano elétrico vem do Frodhes, de Leonardo Mirabal. <a href="#sobre">Créditos</a> · <a href="LICENSE.txt">Licença</a></p>
+</main>
+<div id="envio"><div><b>Enviando para o teclado</b><button id="enviofecha" class="mini">Fechar</button></div><progress id="enviobar" max="100" value="0"></progress><div id="enviotxt" aria-live="polite"></div></div>
+<div id="msg"></div>
+<script src="piano.js?v=1282"></script>
+<script src="piano_leve.js?v=1282"></script>
+<script src="motor_wasm.js?v=1282"></script>
+<script src="extras.js?v=1282"></script>
+<script src="fmini.js?v=1282"></script>
+<script src="banco.js?v=1282"></script>
+<script src="fwpkg.js?v=1282"></script>
+<script src="motor.js?v=1282"></script>
+<script src="app.js?v=1282"></script>
+</body>
+</html>

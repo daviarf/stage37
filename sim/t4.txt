@@ -1,0 +1,32 @@
+master 3600
+wait 400
+tap OCT+
+wait 200
+expect moct 1
+expect loct 0
+tappad 11
+wait 300
+tap RIGHT
+wait 200
+tap OCT-
+wait 100
+tap OCT-
+wait 200
+expect moct 1
+expect loct -2
+shot oit_camada.png
+tap LEFT
+wait 200
+tap OCT-
+wait 200
+expect moct 0
+expect loct -2
+tap GLO
+wait 300
+tap OCT+
+wait 200
+expect octave 1
+expect moct 0
+tap GLO
+wait 300
+shot oit_fim.png

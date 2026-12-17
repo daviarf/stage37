@@ -1,0 +1,31 @@
+master 3600
+wait 400
+turn K1 10
+wait 1200
+expect tone 70
+pad 0 down
+wait 3300
+pad 0 up
+wait 200
+expect has 1
+tappad 3
+wait 300
+tappad 0
+wait 300
+expect tone 70
+press LEFT
+press RIGHT
+wait 1500
+expect has 1
+wait 1800
+release LEFT
+release RIGHT
+wait 200
+expect has 0
+expect tone 50
+tappad 3
+wait 300
+tappad 0
+wait 300
+expect tone 50
+shot reset.png

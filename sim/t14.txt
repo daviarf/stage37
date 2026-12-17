@@ -1,0 +1,34 @@
+wait 400
+tappad 1
+wait 300
+keybed 12 down 100
+keybed 16 down 100
+wait 300
+expect voices 2
+tap OCT+
+wait 200
+expect moct 1
+expect voices 2
+keybed 19 down 100
+wait 200
+expect voices 3
+tap OCT-
+wait 100
+tap OCT-
+wait 200
+keybed 12 up
+keybed 16 up
+keybed 19 up
+wait 6000
+expect voices 0
+tappad 5
+wait 300
+keybed 12 down 100
+wait 200
+expect voices 1
+tap OCT+
+wait 200
+expect voices 1
+keybed 12 up
+wait 300
+expect voices 0

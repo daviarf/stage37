@@ -1,0 +1,13 @@
+wait 300
+leds
+tap OCT+
+wait 200
+leds
+tap OCT-
+wait 200
+tap OCT-
+wait 200
+leds
+tap OCT+
+wait 200
+leds

@@ -1,0 +1,149 @@
+wait 300
+keybed 2 down 100
+wait 60
+keybed 3 down 100
+wait 60
+keybed 4 down 100
+wait 60
+keybed 5 down 100
+wait 60
+keybed 6 down 100
+wait 60
+keybed 7 down 100
+wait 60
+keybed 8 down 100
+wait 60
+keybed 9 down 100
+wait 60
+keybed 10 down 100
+wait 60
+keybed 11 down 100
+wait 60
+keybed 12 down 100
+wait 60
+keybed 13 down 100
+wait 60
+keybed 14 down 100
+wait 60
+keybed 15 down 100
+wait 60
+keybed 16 down 100
+wait 60
+keybed 17 down 100
+wait 60
+keybed 18 down 100
+wait 60
+keybed 19 down 100
+wait 60
+keybed 20 down 100
+wait 60
+keybed 21 down 100
+wait 60
+keybed 22 down 100
+wait 60
+keybed 23 down 100
+wait 60
+keybed 24 down 100
+wait 60
+wait 500
+tap HOME
+wait 100
+shot a.png
+tappad 10
+wait 200
+keybed 2 up
+wait 20
+keybed 2 down 90
+wait 40
+keybed 3 up
+wait 20
+keybed 3 down 90
+wait 40
+keybed 4 up
+wait 20
+keybed 4 down 90
+wait 40
+keybed 5 up
+wait 20
+keybed 5 down 90
+wait 40
+keybed 6 up
+wait 20
+keybed 6 down 90
+wait 40
+keybed 7 up
+wait 20
+keybed 7 down 90
+wait 40
+keybed 8 up
+wait 20
+keybed 8 down 90
+wait 40
+keybed 9 up
+wait 20
+keybed 9 down 90
+wait 40
+keybed 10 up
+wait 20
+keybed 10 down 90
+wait 40
+keybed 11 up
+wait 20
+keybed 11 down 90
+wait 40
+keybed 12 up
+wait 20
+keybed 12 down 90
+wait 40
+keybed 13 up
+wait 20
+keybed 13 down 90
+wait 40
+keybed 14 up
+wait 20
+keybed 14 down 90
+wait 40
+keybed 15 up
+wait 20
+keybed 15 down 90
+wait 40
+keybed 16 up
+wait 20
+keybed 16 down 90
+wait 40
+keybed 17 up
+wait 20
+keybed 17 down 90
+wait 40
+keybed 18 up
+wait 20
+keybed 18 down 90
+wait 40
+keybed 19 up
+wait 20
+keybed 19 down 90
+wait 40
+keybed 20 up
+wait 20
+keybed 20 down 90
+wait 40
+keybed 21 up
+wait 20
+keybed 21 down 90
+wait 40
+keybed 22 up
+wait 20
+keybed 22 down 90
+wait 40
+keybed 23 up
+wait 20
+keybed 23 down 90
+wait 40
+keybed 24 up
+wait 20
+keybed 24 down 90
+wait 40
+wait 400
+tap HOME
+wait 100
+shot b.png

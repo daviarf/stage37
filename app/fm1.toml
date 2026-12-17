@@ -1,0 +1,15 @@
+name = "STAGE37"
+id_prefix = "FM-1_4901"
+smk_id_prefix = "4901"
+id_suffix = "01"
+usb_manufacturer = "stage37"
+usb_product = "Stage 37 SMK-37"
+words = "words.tsv"
+ble = false
+o2 = ["dsp/palco.c"]
+vendored = ["dsp/gpl/frodhes"]
+gen = ["tools/gen_tela.py {gen}"]
+tagline = "ate 8 timbres, layer e modo controlador"
+repo = ""
+licence = "MPL-2.0"
+credits = "fm1-base, felucca-bsp, Erik37. Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0)."

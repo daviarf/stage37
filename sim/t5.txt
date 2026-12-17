@@ -1,0 +1,23 @@
+master 3600
+wait 400
+expect rsize 50
+turn ALGO 2
+wait 300
+expect transp 2
+shot tom.png
+out
+keybed 0 down 100
+wait 200
+keybed 0 up
+wait 100
+out
+turn ALGO -20
+wait 2200
+expect transp -12
+master 4095
+wait 2800
+expect rsize 100
+master 0
+wait 5200
+expect rsize 0
+shot rev.png

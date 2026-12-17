@@ -1,0 +1,14 @@
+master 3600
+wait 400
+keybed 5 down 100
+wait 300
+keybed 5 up
+tappad 2
+wait 200
+tap GLO
+wait 300
+tap GLO
+wait 300
+turn K2 3
+wait 500
+shot sem.png

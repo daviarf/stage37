@@ -1,0 +1,45 @@
+master 3600
+wait 300
+shot 1.png
+keybed 12 down 100
+keybed 16 down 100
+wait 300
+shot 2.png
+keybed 12 up
+keybed 16 up
+tappad 12
+wait 800
+shot 3.png
+tappad 1
+wait 600
+tappad 15
+wait 800
+shot 4.png
+tappad 4
+wait 300
+tappad 13
+wait 500
+shot 5.png
+expect main 4
+expect layer 7
+tap GLO
+wait 300
+expect ctrl 1
+turn K1 5
+pad 2 down
+wait 100
+shot 6.png
+pad 2 up
+keybed 12 down 100
+wait 200
+keybed 12 up
+wait 300
+expect voices 0
+tap GLO
+wait 300
+expect ctrl 0
+keybed 12 down 100
+wait 200
+shot 7.png
+keybed 12 up
+wait 3000

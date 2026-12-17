@@ -1,0 +1,31 @@
+master 3600
+wait 400
+turn PRESET -5
+wait 1600
+expect master 70
+turn K1 3
+wait 400
+expect tone 56
+master 2048
+wait 300
+expect rsize 50
+fader 0 100
+wait 300
+tappad 1
+wait 300
+fader 0 40
+wait 1700
+pad 1 down
+wait 3300
+pad 1 up
+wait 300
+expect has 2
+tappad 0
+wait 300
+fader 0 110
+wait 300
+expect lmain 86
+tappad 1
+wait 300
+expect lmain 31
+shot salvo.png
