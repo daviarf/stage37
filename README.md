@@ -1,5 +1,9 @@
 # Stage 37
 
+*In English:* Stage 37 is a free, open-source (GPL-3.0) stage-keyboard firmware for the **M-VAVE SMK-37 Pro**: eight sounds on the top pads (acoustic piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and a MIDI controller mode on the GLOBE button. You choose the sounds and install over USB on the project page, https://williamteclado.github.io/stage37/ (in Portuguese). Unofficial, not affiliated with M-VAVE.
+
+---
+
 Firmware de palco, gratuito e aberto, para o teclado **M-VAVE SMK-37 Pro**.
 
 - 8 timbres nos pads de cima: piano acústico, DX, piano elétrico, órgão com Leslie, strings, pads, solos de synth.

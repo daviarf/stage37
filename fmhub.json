@@ -1,0 +1,19 @@
+{
+  "what": "A stage keyboard for the SMK-37 Pro: eight sounds on the top pads (piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and a MIDI controller mode. Pick the sounds and install from its own page, in Portuguese.",
+  "author": "William Teclado",
+  "kinds": [
+    "synth"
+  ],
+  "devices": [
+    "m-vave-smk-37-pro"
+  ],
+  "play": "https://williamteclado.github.io/stage37/#timbres",
+  "editor": "https://williamteclado.github.io/stage37/#timbres",
+  "cheat": "https://williamteclado.github.io/stage37/#manual",
+  "image": "docs/card.png",
+  "color": "#39E75F",
+  "sounds": "licensed: Salamander Grand Piano by Alexander Holm, CC BY 3.0 (acoustic piano); GeneralUser GS by S. Christian Collins, GeneralUser GS licence v2.0 (string ensemble). Everything else is synthesised.",
+  "smk37": {
+    "install": "https://williamteclado.github.io/stage37/#instalar"
+  }
+}
