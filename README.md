@@ -1,10 +1,10 @@
 # Stage 37
 
-*In English:* Stage 37 is a free, open-source (GPL-3.0) stage-keyboard firmware for the **M-VAVE SMK-37 Pro**: eight sounds on the top pads (acoustic piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and a MIDI controller mode on the GLOBE button. You choose the sounds and install over USB on the project page, https://williamteclado.github.io/stage37/ (in Portuguese). Unofficial, not affiliated with M-VAVE.
+*In English:* Stage 37 is a free, open-source (GPL-3.0) stage-keyboard firmware for the **M-VAVE SMK-37 Pro** (also built for the SMK-37 Elite and the MKE-P37, the same keyboard under other names; those two builds are new and still being tested on real devices): eight sounds on the top pads (acoustic piano, DX piano, electric piano, organ with Leslie, strings, pads, synth leads), a second sound layered from the bottom pads, and a MIDI controller mode on the GLOBE button. You choose the sounds and install over USB on the project page, https://williamteclado.github.io/stage37/ (in Portuguese). Unofficial, not affiliated with M-VAVE.
 
 ---
 
-Firmware de palco, gratuito e aberto, para o teclado **M-VAVE SMK-37 Pro**.
+Firmware de palco, gratuito e aberto, para o teclado **M-VAVE SMK-37 Pro**. Há também versões para o **SMK-37 Elite** e o **MKE-P37** (o mesmo teclado com outro nome), novas e ainda em teste em aparelho de verdade.
 
 - 8 timbres nos pads de cima: piano acústico, DX, piano elétrico, órgão com Leslie, strings, pads, solos de synth.
 - Layer nos pads de baixo: um segundo timbre somado ao primeiro, com volume, cutoff, reverb e oitava próprios.
@@ -37,7 +37,8 @@ O site já entrega o firmware compilado. Para compilar por conta própria é pre
 que não fazem parte deste repositório; `base/README.md` explica o que a plataforma pede. Com eles em `toolchain/`:
 
 ```sh
-python sim/compila.py --sem-banco      # gera app/build/smk37/stage37.bin
+python sim/compila.py --sem-banco      # gera app/build/smk37/stage37.bin (SMK-37 Pro)
+python sim/compila.py --sem-banco --model elite   # SMK-37 Elite (ou --model mke: MKE-P37)
 sh sim.sh sim/t2.txt saida             # compila o simulador e roda um roteiro de teste
 ```
 

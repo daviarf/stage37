@@ -3,6 +3,17 @@
 (function () {
   'use strict';
   const B = window.Banco, M = window.Motor, $ = (id) => document.getElementById(id);
+  /* o modelo do teclado: cada um tem o seu firmware (fw/<pasta>/), a sua identidade no pacote e o seu espaco.
+   * Pro, Elite e MKE-P37 sao a mesma placa com nomes diferentes. (O FM-1 e outra placa; o porte dele esta guardado,
+   * fora do site, ate ser redesenhado.) */
+  const MODELOS = {
+    pro: { nome: 'SMK-37 Pro', curto: 'SMK-37', prod: 'SMK-37 Pro_490101', dir: '', board: 'smk37', max: B.BANK_MAX },
+    elite: { nome: 'SMK-37 Elite', curto: 'SMK-37', prod: 'SMK-37 Elite_490101', dir: 'elite/', board: 'smk37', max: B.BANK_MAX },
+    mke: { nome: 'MKE-P37', curto: 'MKE-P37', prod: 'MKE-P37_490101', dir: 'mke/', board: 'smk37', max: B.BANK_MAX },
+  };
+  let modelo = 'pro';
+  try { const m = localStorage.getItem('stage37.modelo'); if (MODELOS[m]) modelo = m; } catch (e) { /* sem memoria: fica o Pro */ }
+  const MD = () => MODELOS[modelo], bmax = () => MD().max;
   const piano = window.PIANO_B64 ? Uint8Array.from(atob(window.PIANO_B64), (c) => c.charCodeAt(0)) : null;
   const leve = window.PIANO_LEVE_B64 ? Uint8Array.from(atob(window.PIANO_LEVE_B64), (c) => c.charCodeAt(0)) : null;
   const lib = B.library(piano, window.PALCO_FMINI, leve);
@@ -63,10 +74,10 @@
       d.onclick = () => { sel = i; ouvindo = null; tudo(); };
       P.appendChild(d);
     });
-    const n = B.sizeOf(pads), pc = n / B.BANK_MAX * 100;
+    const n = B.sizeOf(pads), pc = n / bmax() * 100;
     $('uso').style.width = Math.min(100, pc) + '%';
     $('uso').className = pc > 100 ? 'cheio' : '';
-    $('usotxt').textContent = `Espaço usado: ${Math.round(n / 1024)} de ${Math.round(B.BANK_MAX / 1024)} KB` + (pc > 100 ? ' — não cabe, tire ou diminua um timbre' : '') + (pads.some((p) => p && p.type === 2) ? ' · Rhodes: 150 KB, uma vez só' : '') + (pads.some((p) => p && p.type === 4) ? ' · órgão com Leslie: 65 KB, uma vez só' : '');
+    $('usotxt').textContent = `Espaço usado: ${Math.round(n / 1024)} de ${Math.round(bmax() / 1024)} KB` + (pc > 100 ? ' — não cabe, tire ou diminua um timbre' : '') + (pads.some((p) => p && p.type === 2) ? ' · Rhodes: 150 KB, uma vez só' : '') + (pads.some((p) => p && p.type === 4) ? ' · órgão com Leslie: 65 KB, uma vez só' : '');
     $('baixar').disabled = pc > 100;
     if (typeof medeSf2 === 'function') medeSf2();
     if (typeof smk === 'function') smk();
@@ -372,7 +383,7 @@
   $('sf2busca').oninput = listaSf2;
   /* medidor: o que os 8 pads ja ocupam (verde) mais o timbre que vai ser convertido (branco) dentro da memoria do teclado */
   function medeSf2() {
-    const usado = B.sizeOf(pads), novoKb = +$('sf2kb').value, tot = B.BANK_MAX, sobra = tot - usado - novoKb * 1024, cheio = sobra < 0;
+    const usado = B.sizeOf(pads), novoKb = +$('sf2kb').value, tot = bmax(), sobra = tot - usado - novoKb * 1024, cheio = sobra < 0;
     $('sf2kbt').textContent = novoKb + ' KB';
     $('sf2uso').style.width = Math.min(100, usado / tot * 100) + '%';
     $('sf2novo').style.width = Math.max(0, Math.min(100 - usado / tot * 100, novoKb * 1024 / tot * 100)) + '%';
@@ -383,7 +394,7 @@
   }
   $('sf2kb').oninput = medeSf2;
   $('sf2max').onclick = () => {                 /* o maior tamanho que cabe com os pads de agora (o controle vai de 20 a 415, de 5 em 5) */
-    const livre = Math.floor((B.BANK_MAX - B.sizeOf(pads)) / 1024 / 5) * 5 - 5;
+    const livre = Math.floor((bmax() - B.sizeOf(pads)) / 1024 / 5) * 5 - 5;
     if (livre < 20) { msg('Não sobra espaço: tire um timbre de um pad (o × no canto) para abrir memória.', 6000); return; }
     $('sf2kb').value = Math.min(415, livre);
     medeSf2();
@@ -434,21 +445,22 @@
   $('c_les').onchange = (e) => M.send('leslie', +e.target.value);
   /* o pacote de instalacao: a variante do firmware que os timbres pedem (com ou sem a peca do Rhodes e a do orgao)
    * e o banco colado depois dela; fwpkg.js monta no mesmo formato da fm1-base */
-  const pega = async (f) => { const r = await fetch('fw/' + f); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
+  const pega = async (f) => { const r = await fetch('fw/' + f + '?v=1284'); if (!r.ok) throw new Error('não achei fw/' + f); return new Uint8Array(await r.arrayBuffer()); };
   const variante = () => { const r = pads.some((t) => t && t.type === B.T.RHODES), o = pads.some((t) => t && t.type === B.T.ORGAN); return r && o ? 'completo' : r ? 'sem-orgao' : o ? 'sem-rhodes' : 'basico'; };
   async function pacote() {
     const v = variante();
-    const [fw, ota, uboot, cfgTool, eq] = await Promise.all([v + '.bin', 'ota.bin', 'uboot.boot', 'cfg_tool.bin', 'eq_cfg_hw.bin'].map(pega));
-    return { v, pkg: FwPkg.build(fw, B.buildBank(pads, ctl, cores), ota, { uboot, cfgTool, eq }, 'SMK-37 Pro_490101') };
+    const md = MD();
+    const [fw, ota, uboot, cfgTool, eq] = await Promise.all([md.dir + v + '.bin', md.dir + 'ota.bin', 'uboot.boot', 'cfg_tool.bin', 'eq_cfg_hw.bin'].map(pega));
+    return { v, md, pkg: FwPkg.build(fw, B.buildBank(pads, ctl, cores), ota, { uboot, cfgTool, eq }, md.prod, md.board) };
   }
   /* instalar pelo navegador: o mesmo pacote, mandado ao teclado pelo protocolo de atualizacao por USB-MIDI da
    * fm1-base (fm1ota.js, MPL-2.0, sem mudanca). O teclado pede os pedacos do arquivo e o site responde. */
   let gravando = false;
   window.addEventListener('beforeunload', (e) => { if (gravando) { e.preventDefault(); e.returnValue = 'A instalação está em andamento.'; } });
   const ERRO = {
-    notfound: 'Não achei o SMK-37. Confira o cabo USB e feche outros programas que usem o teclado (DAW, M-Flasher, outra aba).',
-    model: 'O aparelho ligado não é um SMK-37 Pro. Este firmware é só para o SMK-37 Pro.',
-    open: 'Este aparelho está com um firmware que não aceita esta instalação. Volte ao firmware original primeiro.',
+    notfound: 'Não achei o teclado. Confira o cabo USB e feche outros programas que usem o teclado (DAW, M-Flasher, outra aba).',
+    model: 'O aparelho ligado não é um SMK-37 Pro, SMK-37 Elite ou MKE-P37. Este firmware é só para esses modelos.',
+    open: 'Este aparelho está com um firmware que não aceita esta instalação. O Stage 37 é só para o SMK-37 Pro, o SMK-37 Elite e o MKE-P37.',
     stopped: 'O teclado parou de responder antes de gravar. Nada foi escrito. Tente de novo.',
     lost: 'O cabo foi desligado. Ligue de novo e clique em Instalar outra vez.',
     noloader: 'O modo de atualização não apareceu. Tire e ponha o cabo USB e clique em Instalar de novo: o teclado fica esperando.',
@@ -461,18 +473,28 @@
     const trava = (x) => { document.querySelectorAll('#instalar, .enviar').forEach((b) => { b.disabled = x; }); };
     if (gravando) return;
     if (!pads.some(Boolean)) { st('Ponha pelo menos um timbre em um pad, na aba Timbres.'); return; }
-    if (B.sizeOf(pads) > B.BANK_MAX) { st('Não cabe no teclado: tire ou diminua um timbre na aba Timbres.'); return; }
+    if (B.sizeOf(pads) > bmax()) { st('Não cabe no teclado: tire ou diminua um timbre na aba Timbres.'); return; }
     if (!navigator.requestMIDIAccess) { st('Este navegador não fala com o teclado. Use o Chrome ou o Edge, no computador ou no Android. No iPhone, use a opção B em um computador.'); return; }
     let midi;
     try { midi = await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { st('O navegador não deixou usar MIDI. Permita o MIDI nas configurações do site (cadeado ao lado do endereço) e clique de novo.'); return; }
     gravando = true; trava(true); barra(0);
     try {
-      const { Updater } = await import('./fm1ota.js?v=1282');
+      const { Updater } = await import('./fm1ota.js?v=1284');
+      const up = new Updater(midi);
+      {                                                                /* que teclado esta ligado: vai a versao dele */
+        const visto = await up.find(() => true);
+        if (visto) {
+          visto.link.close();
+          const nome = visto.id.model.replace(/^ota-/i, ''), k = Object.keys(MODELOS).find((x) => MODELOS[x].nome === nome);
+          if (k && k !== modelo) { poeModelo(k); st('Achei um ' + nome + ' ligado: vou enviar a versão dele.'); await new Promise((r) => setTimeout(r, 1500)); }
+          if (B.sizeOf(pads) > bmax()) { st('Estes timbres não cabem no ' + MD().nome + ': tire ou diminua um timbre na aba Timbres e envie de novo.'); gravando = false; trava(false); return; }
+        }
+      }
       const { pkg } = await pacote();
       const img = new Uint8Array(pkg.length - 20);                     /* o arquivo sem os 20 bytes de identidade */
       for (let i = 0; i < 20; i++) img.set(pkg.subarray(i * 0x30, i * 0x30 + 0x2F), i * 0x2F);
       img.set(pkg.subarray(20 * 0x30), 20 * 0x2F);
-      const PROD = 'SMK-37 Pro_490101', total = Math.ceil(img.length / 512);
+      const PROD = MD().prod, total = Math.ceil(img.length / 512);
       const step = (k, a) => {
         if (k === 'start') st('Teclado encontrado (' + a + '). Conferindo o arquivo…');
         if (k === 'verify') barra(Math.min(5, a / 15));
@@ -480,7 +502,6 @@
         if (k === 'write') { const p = Math.min(99, 5 + a / total * 94); barra(p); st('Gravando: ' + Math.round(p) + '%. Não mexa no cabo.'); }
         if (k === 'reboot') { barra(100); st('Gravado! Aguarde: o teclado está reiniciando sozinho (até 1 minuto). Não desligue.'); }
       };
-      const up = new Updater(midi);
       const ota = await up.find((id) => /^ota-/i.test(id.model));      /* ja estava em modo de atualizacao: continua */
       let ok = true;
       if (ota) { ota.link.close(); ok = await up.resume(img, step, PROD); } else await up.install(img, PROD, step);
@@ -496,15 +517,15 @@
   $('enviofecha').onclick = () => { if (!gravando) $('envio').classList.remove('on'); };
   $('baixarfw').onclick = async () => {
     if (!pads.some(Boolean)) { msg('Ponha pelo menos um timbre em um pad.'); return; }
-    if (B.sizeOf(pads) > B.BANK_MAX) { msg('Não cabe no teclado: tire ou diminua um timbre até o medidor sair do vermelho.', 7000); return; }
+    if (B.sizeOf(pads) > bmax()) { msg('Não cabe no teclado: tire ou diminua um timbre até o medidor sair do vermelho.', 7000); return; }
     try {
-      const { v, pkg } = await pacote();
+      const { v, md, pkg } = await pacote();
       const nome = ($('cfgnome').value.trim() || 'meus timbres').replace(/[\\/:*?"<>|]/g, ' ');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([pkg], { type: 'application/octet-stream' }));
-      a.download = 'stage37 v1.0 - ' + nome + '.fwsc';
+      a.download = 'stage37 v1.0 ' + md.nome + ' - ' + nome + '.fwsc';
       a.click();
-      msg(`Firmware pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
+      msg(`Firmware do ${md.nome} pronto (${Math.round(pkg.length / 1024)} KB, variante ${v}). Grave com o M-Flasher, depois do backup.`, 8000);
     } catch (e) {
       msg('Não consegui montar o firmware: ' + e.message, 9000);
     }
@@ -590,13 +611,24 @@
     if (!f) return;
     try {
       const falta = cfgPara(JSON.parse(await f.text()));
-      const cabe = B.sizeOf(pads) <= B.BANK_MAX;
+      const cabe = B.sizeOf(pads) <= bmax();
       msg(`Configuração "${$('cfgnome').value || f.name}" aberta.` + (falta.length ? ` Não achei na biblioteca: ${falta.join(', ')} (o pad ficou livre).` : '') + (cabe ? '' : ' Atenção: ela passa do espaço do teclado.'), 7000);
     } catch (err) {
       msg('Não consegui abrir esse arquivo: ' + err.message, 7000);
     }
   };
-  window.Palco = { pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, pacote, variante };
+  function poeModelo(k) {
+    if (!MODELOS[k]) return;
+    modelo = k;
+    try { localStorage.setItem('stage37.modelo', k); } catch (e) { /* */ }
+    document.querySelectorAll('select.modelo').forEach((x) => { x.value = k; });
+    document.querySelectorAll('.nm').forEach((x) => { x.textContent = MD().nome; });
+    document.querySelectorAll('.nm0').forEach((x) => { x.textContent = MD().curto; });
+    desenha();
+  }
+  document.querySelectorAll('select.modelo').forEach((x) => { x.onchange = () => poeModelo(x.value); });
+  poeModelo(modelo);
+  window.Palco = { pads, lib, escolher, cfgDe, cfgPara, cores, ctlAtual: () => ctl, pacote, variante, modelo: () => modelo, poeModelo };
   teclado();
   if (navigator.permissions && navigator.requestMIDIAccess)        /* so conecta sozinho se a pessoa ja permitiu antes */
     navigator.permissions.query({ name: 'midi' }).then((r) => { if (r.state === 'granted') midi(); }, () => {});

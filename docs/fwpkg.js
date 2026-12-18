@@ -1,23 +1,34 @@
 // SPDX-License-Identifier: MPL-2.0
-// Monta no navegador o pacote de instalacao (.fwsc) do Stage 37 para o SMK-37 Pro: o firmware da variante certa,
+// Monta no navegador o pacote de instalacao (.fwsc) do Stage 37 (SMK-37 Pro, Elite, MKE-P37 e FM-1): o firmware da variante certa,
 // com o banco de timbres colado logo depois dele, no mesmo formato que base/tools/fm1pkg_make.py escreve
 // (Copyright (C) 2026 Charles Vestal; Leo Kuroshita, Hugelton Instruments; MPL-2.0). Este arquivo e uma traducao
-// daquele para JavaScript, so com o mapa de flash do SMK-37; sim/testa_fwpkg.js confere byte a byte com o original.
+// daquele para JavaScript, com os dois mapas de flash (SMK-37 e FM-1); sim/testa_fwpkg.js confere byte a byte com o original.
 (function (root) {
   'use strict';
-  const FLASH_SIZE = 0x9D000, APP_SLOT = 0x97400, KEY = 0x980F;
+  const KEY = 0x980F;
   const hex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
   const FLASH_HDR = hex('20022f104cc900f00f001010a4ff4e5d0b41e0cd781dc856417fb367cf9f');
   const UFW_CHIP = 'AC791N';
-  /* a tabela de regioes do SMK-37 (firmware original v016): offset, tamanho (null = FLASH_SIZE), flags, resvd, indice, nome */
-  const REGIONS = [
-    [0x9D000, 0x23000, 0x12, 0x81, 0, hex('564d00ffffffffffffffffff00800000')],     // VM
-    [0, null, 0x92, 0x82, 0, hex('5052435400ffffffffffffff434f4445')],             // PRCT
-    [0xC0000, 0x1000, 0x92, 0x82, 0, hex('4254494600ffffffffffffff4155544f')],      // BTIF
-    [0xC1000, 0x1000, 0x92, 0x81, 0, hex('5553525452494d00ffffffffffffffff')],      // USRTRIM
-    [0xC2000, 0x29000, 0x92, 0x81, 0, hex('555352464c41534800ffffffffffffff')],     // USRFLASH
-    [0xF4000, 0xA000, 0x92, 0x81, 1, 'USR'],
-  ];
+  /* por placa: o fim do que o carregador grava, o espaco do app e a tabela de regioes (offset, tamanho (null =
+   * FLASH_SIZE), flags, resvd, indice, nome). SMK-37: firmware original v016; FM-1: o da fm1-base */
+  const VM = hex('564d00ffffffffffffffffff00800000'), PRCT = hex('5052435400ffffffffffffff434f4445'), BTIF = hex('4254494600ffffffffffffff4155544f');
+  const BOARDS = {
+    smk37: { FLASH_SIZE: 0x9D000, APP_SLOT: 0x97400, REGIONS: [
+      [0x9D000, 0x23000, 0x12, 0x81, 0, VM],
+      [0, null, 0x92, 0x82, 0, PRCT],
+      [0xC0000, 0x1000, 0x92, 0x82, 0, BTIF],
+      [0xC1000, 0x1000, 0x92, 0x81, 0, hex('5553525452494d00ffffffffffffffff')],      // USRTRIM
+      [0xC2000, 0x29000, 0x92, 0x81, 0, hex('555352464c41534800ffffffffffffff')],     // USRFLASH
+      [0xF4000, 0xA000, 0x92, 0x81, 1, 'USR'],
+    ] },
+    fm1: { FLASH_SIZE: 0x93000, APP_SLOT: 0x8DFBC, REGIONS: [
+      [0x93000, 352256, 0x12, 0x80, 0, VM],
+      [0, null, 0x92, 0x82, 0, PRCT],
+      [0xE9000, 0x1000, 0x92, 0x80, 0, BTIF],
+      [0xEA000, 0x12000, 0x92, 0x81, 1, 'USR'],
+    ] },
+  };
+  const placa = (b) => { const x = BOARDS[b || 'smk37']; if (!x) throw new Error('placa desconhecida: ' + b); return x; };
   const T = (() => { const t = []; for (let i = 0; i < 256; i++) { let c = i << 8; for (let k = 0; k < 8; k++) c = c & 0x8000 ? (c << 1) ^ 0x1021 : c << 1; t.push(c & 0xFFFF); } return t; })();
   function crc16(d, off = 0, n = d.length - off) {
     let c = 0;
@@ -51,7 +62,8 @@
   const ascii = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0));
 
   /* a imagem da flash: cabecalho, SPL do SDK e a area do app cifrada. sdk: { uboot, cfgTool, eq } */
-  function flashImage(app, sdk, key = KEY) {
+  function flashImage(app, sdk, key = KEY, board = 'smk37') {
+    const { FLASH_SIZE, APP_SLOT, REGIONS } = placa(board);
     if (app.length > APP_SLOT) throw new Error(`o firmware com os timbres tem ${app.length} bytes; cabem ${APP_SLOT}`);
     const f = new Uint8Array(FLASH_SIZE).fill(0xFF);
     const isd = cat(keyBlob(key), ascii('[FELUCCA]\r\n'));
@@ -117,16 +129,17 @@
   }
   /* o firmware (sem banco) com o banco colado no primeiro multiplo de 16 depois dele: onde pk_bank_ext() procura */
   const bankAt = (fwLen) => (fwLen + 15) & ~15;
-  const room = (fwLen) => APP_SLOT - bankAt(fwLen);
-  function appWithBank(fw, bank) {
+  const room = (fwLen, board) => placa(board).APP_SLOT - bankAt(fwLen);
+  function appWithBank(fw, bank, board) {
+    const { APP_SLOT } = placa(board);
     const at = bankAt(fw.length);
     if (at + bank.length > APP_SLOT) throw new Error(`os timbres têm ${bank.length} bytes e nesta combinação cabem ${APP_SLOT - at}`);
     const app = new Uint8Array(at + bank.length).fill(0xFF);
     app.set(fw, 0); app.set(bank, at);
     return app;
   }
-  const build = (fw, bank, ota, sdk, product) => ufw(flashImage(appWithBank(fw, bank), sdk), ota, product);
-  const api = { build, appWithBank, flashImage, ufw, bankAt, room, crc16, APP_SLOT };
+  const build = (fw, bank, ota, sdk, product, board) => ufw(flashImage(appWithBank(fw, bank, board), sdk, KEY, board), ota, product);
+  const api = { build, appWithBank, flashImage, ufw, bankAt, room, crc16, APP_SLOT: BOARDS.smk37.APP_SLOT, BOARDS };
   root.FwPkg = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

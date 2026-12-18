@@ -76,6 +76,8 @@
   .tam button { padding:4px 10px; font-size:13px; }
   .tam button.on { background:var(--verde); color:#000; }
   .linha { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .modelobox { font-size:14.5px; color:var(--texto); }
+  .modelobox select { background:var(--fundo); color:var(--branco); border:1px solid var(--verde); border-radius:8px; padding:6px 8px; font:inherit; font-weight:700; margin-left:4px; }
   .lib { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:8px; }
   .item { background:var(--carta); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:6px; }
   .item { cursor:pointer; border:2px solid transparent; }
@@ -177,7 +179,7 @@
   <section data-aba="inicio">
     <div class="heroi">
       <h1>Seu SMK-37 vira um teclado de palco.</h1>
-      <p>O <b>Stage 37</b> é um firmware gratuito e aberto para o M-VAVE SMK-37 Pro. Você escolhe até 8 timbres, um para cada pad, soma dois em layer e ainda usa o teclado como controlador MIDI. Tudo montado aqui no site, do seu jeito.</p>
+      <p>O <b>Stage 37</b> é um firmware gratuito e aberto para os teclados M-VAVE <b>SMK-37 Pro</b>, <b>SMK-37 Elite</b> e <b>MKE-P37</b>. Você escolhe até 8 timbres, um para cada pad, soma dois em layer e ainda usa o teclado como controlador MIDI. Tudo montado aqui no site, do seu jeito.</p>
       <div class="linha"><a class="botao forte" href="#timbres">Montar o meu Stage 37</a><a class="botao" href="#instalar">Como instalar</a></div>
     </div>
     <div class="cards">
@@ -188,11 +190,12 @@
       <div><b>Ouça antes</b><p>O som desta página é o mesmo motor que roda dentro do teclado. Dá para tocar pelo computador ou com o próprio SMK-37 ligado no USB.</p></div>
       <div><b>Aberto e gratuito</b><p>Software livre (GPL-3.0), feito sobre o trabalho de outros projetos abertos. Os créditos estão na aba Sobre.</p></div>
     </div>
-    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Feito para o <b>SMK-37 Pro</b>. Instale por sua conta e sempre com backup: a aba Instalar mostra como. Esta é a versão 1.0: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
+    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Feito para o <b>SMK-37 Pro</b>, o <b>SMK-37 Elite</b> e o <b>MKE-P37</b>. As versões do Elite e do MKE-P37 são novas e ainda estão em teste. Instale por sua conta e sempre com backup: a aba Instalar mostra como. Esta é a versão 1.0: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
   </section>
 
   <div data-aba="timbres controlador">
-  <h2 data-aba="timbres">Seu SMK-37</h2>
+  <div class="linha" style="margin:18px 0 0"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option></select></label><span class="sub modelonota"></span></div>
+  <h2 data-aba="timbres">Seu <span class="nm0">SMK-37</span></h2>
   <h2 data-aba="controlador">Modo controlador</h2>
   <p class="sub" data-aba="controlador" style="margin:-4px 0 10px">Aqui você define o que o teclado manda por MIDI quando o botão GLOBE está ligado. O desenho mostra o que cada pad, knob e fader vai mandar; edite no painel logo abaixo. O mapa vai junto no arquivo de instalação.</p>
   <p class="sub" data-aba="timbres" style="margin:-4px 0 10px">Pads de cima escolhem o timbre, pads de baixo o layer (segundo timbre somado). Use de 1 a 8 pads: pad livre não gasta memória, e o × tira o timbre. Pitch, modulation, knobs e faders funcionam (arraste para cima e para baixo). Toque com o mouse, com as teclas do computador (A W S E D F T G Y H U J K) ou ligue o SMK-37 pelo cabo USB.</p>
@@ -289,7 +292,7 @@
   </div>
 
   <h2>Enviar para o teclado</h2>
-  <p class="sub">Terminou de montar? Ligue o SMK-37 Pro pelo cabo USB e envie. O site grava o Stage 37 com estes timbres, as cores e o mapa do controlador. Funciona no Chrome ou no Edge, no computador e no Android; leva alguns minutos e o teclado reinicia sozinho.</p>
+  <p class="sub">Terminou de montar? Ligue o <span class="nm">SMK-37 Pro</span> pelo cabo USB e envie. O site grava o Stage 37 com estes timbres, as cores e o mapa do controlador. Funciona no Chrome ou no Edge, no computador e no Android; leva alguns minutos e o teclado reinicia sozinho.</p>
   <div class="linha"><button class="forte enviar">Enviar para o teclado</button><a href="#instalar" class="sub">Outras formas de instalar e o que fazer se der errado</a></div>
   <p class="sub noteclado"></p>
 
@@ -297,11 +300,13 @@
 
   <section data-aba="instalar">
     <h2>Instalar no teclado</h2>
-    <p class="aviso"><b>Antes de tudo:</b> o Stage 37 é um firmware não oficial, feito para o <b>SMK-37 Pro</b>, e você instala por sua conta. Faça o backup do seu teclado antes. Com o backup guardado, dá para voltar ao que era.</p>
+    <p class="aviso"><b>Antes de tudo:</b> o Stage 37 é um firmware não oficial e você instala por sua conta. Faça o backup do seu teclado antes. Com o backup guardado, dá para voltar ao que era.</p>
+    <div class="linha" style="margin:10px 0"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option></select></label><span class="sub">Cada modelo recebe o seu arquivo. Se o teclado ligado for outro, o site avisa e troca sozinho na hora de enviar.</span></div>
+    <p class="sub">Testado em aparelho de verdade: <b>SMK-37 Pro</b>. As versões do <b>SMK-37 Elite</b> e do <b>MKE-P37</b> são novas e ainda estão em teste: com elas, o backup pelo M-Flasher (opção B) é ainda mais importante.</p>
     <h3>Opção A: direto por aqui, pelo cabo USB</h3>
     <p class="sub">Funciona no <b>Chrome</b> ou <b>Edge</b>, no computador e no <b>celular Android</b> (com um adaptador USB-OTG, se precisar). <b>No iPhone e no iPad não funciona</b>: o navegador deles não deixa falar com o teclado. O site grava o Stage 37 com os 8 pads, as cores e o mapa do controlador que você montou nas abas Timbres e Controlador.</p>
     <ol class="passos">
-      <li>Ligue o SMK-37 Pro pelo cabo USB e feche outros programas que usem o teclado.</li>
+      <li>Ligue o <span class="nm">SMK-37 Pro</span> pelo cabo USB e feche outros programas que usem o teclado.</li>
       <li>Clique em <b>Instalar no teclado</b>. O navegador pede permissão para usar MIDI: permita.</li>
       <li>Espere a barra chegar ao fim, sem mexer no cabo e sem sair desta página. Leva alguns minutos.</li>
     </ol>
@@ -316,22 +321,23 @@
     </div>
     <ol class="passos">
       <li>Baixe o arquivo <b>.fwsc</b> no botão acima.</li>
-      <li>Ligue o SMK-37 no computador pelo USB e abra o <b>M-Flasher</b>.</li>
+      <li>Ligue o <span class="nm">SMK-37 Pro</span> no computador pelo USB e abra o <b>M-Flasher</b>.</li>
       <li>Clique em <b>DOWNLOAD MODE</b>. O teclado reinicia no modo de gravação; nada é gravado ainda.</li>
       <li>Clique em <b>BACKUP FULL FLASH</b> e espere terminar. Guarde esse backup: é ele que traz o seu teclado de volta.</li>
-      <li><b>Recomendado:</b> instale o <b>m-bootloader</b> em <b>FLASH BOOTLOADER</b>. Com ele, se um firmware não ligar, basta segurar <b>SEQ REC</b> ao ligar o teclado para voltar ao modo de gravação.</li>
+      <li class="sosmk"><b>Recomendado:</b> instale o <b>m-bootloader</b> em <b>FLASH BOOTLOADER</b>. Com ele, se um firmware não ligar, basta segurar <b>SEQ REC</b> ao ligar o teclado para voltar ao modo de gravação.</li>
       <li>Clique em <b>FLASH FIRMWARE</b>, escolha o arquivo <b>.fwsc</b> e depois em <b>REVIEW &amp; FLASH</b>. Não mexa no cabo até terminar.</li>
     </ol>
     <h3>Trocar de timbres depois</h3>
     <p class="sub">É o mesmo caminho: monte outra combinação na aba Timbres e instale de novo por cima, pela opção A ou B. Use <b>Salvar configuração</b> na aba Timbres para guardar cada montagem (uma para cada show, por exemplo) e abrir de novo quando quiser.</p>
     <h3>Voltar ao firmware original</h3>
-    <p class="sub">No M-Flasher, use <b>RESTORE FULL FLASH</b> com o backup que você fez, ou grave em FLASH FIRMWARE o arquivo oficial da M-VAVE para o SMK-37 Pro.</p>
+    <p class="sub">No M-Flasher, use <b>RESTORE FULL FLASH</b> com o backup que você fez, ou grave em FLASH FIRMWARE o arquivo oficial da M-VAVE para o <span class="nm">SMK-37 Pro</span>.</p>
     <h3>Se algo der errado</h3>
     <p class="sub">Se o visor mostrar <b>SEM TIMBRES: INSTALE PELO SITE</b>, o firmware ligou mas não achou os timbres: baixe o arquivo de novo e grave outra vez. Se o teclado não ligar, entre no modo de gravação (com o m-bootloader, segure SEQ REC ao ligar) e restaure o backup.</p>
   </section>
 
   <section data-aba="manual">
     <h2>Manual rápido</h2>
+    <div class="sosmk">
     <h3>Pads</h3>
     <table class="tab">
       <tr><td>Pads de cima (1 a 8)</td><td>Escolhem o timbre.</td></tr>
@@ -369,6 +375,7 @@
       <tr><td>PATCH</td><td>Mostra no visor a carga do processador, as notas soando e as falhas de som.</td></tr>
       <tr><td>Roda de modulação</td><td>Vibrato. Nos pads e strings, também abre o filtro.</td></tr>
     </table>
+    </div>
     <h3>Layer: o que esperar</h3>
     <p class="sub">O layer soma dois timbres, e isso dobra o trabalho do processador do teclado. Piano com strings, pads ou flauta toca bem. O <b>órgão com Leslie</b> é o timbre mais pesado: sozinho vai tranquilo, mas somado a piano ou DX, com acordes cheios ou pedal, pode dar pequenos estalos. Nesses casos, toque menos notas ao mesmo tempo ou use o órgão sozinho.</p>
     <h3>Modo controlador</h3>
@@ -403,14 +410,14 @@
 </main>
 <div id="envio"><div><b>Enviando para o teclado</b><button id="enviofecha" class="mini">Fechar</button></div><progress id="enviobar" max="100" value="0"></progress><div id="enviotxt" aria-live="polite"></div></div>
 <div id="msg"></div>
-<script src="piano.js?v=1282"></script>
-<script src="piano_leve.js?v=1282"></script>
-<script src="motor_wasm.js?v=1282"></script>
-<script src="extras.js?v=1282"></script>
-<script src="fmini.js?v=1282"></script>
-<script src="banco.js?v=1282"></script>
-<script src="fwpkg.js?v=1282"></script>
-<script src="motor.js?v=1282"></script>
-<script src="app.js?v=1282"></script>
+<script src="piano.js?v=1284"></script>
+<script src="piano_leve.js?v=1284"></script>
+<script src="motor_wasm.js?v=1284"></script>
+<script src="extras.js?v=1284"></script>
+<script src="fmini.js?v=1284"></script>
+<script src="banco.js?v=1284"></script>
+<script src="fwpkg.js?v=1284"></script>
+<script src="motor.js?v=1284"></script>
+<script src="app.js?v=1284"></script>
 </body>
 </html>
