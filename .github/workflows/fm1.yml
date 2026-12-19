@@ -21,7 +21,8 @@ jobs:
         run: pip install pillow
       - name: Compilador da JieLi
         run: |
-          sh base/tools/get_toolchain.sh "$HOME/.jieli"
+          sed -i "s/\r$//" base/tools/get_toolchain.sh
+          bash base/tools/get_toolchain.sh "$HOME/.jieli"
           echo "JIELI_TOOLCHAIN=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
       - name: Banco padrao de timbres
         run: node app/tools/gera_banco.js "$PWD/docs"
