@@ -1,0 +1,40 @@
+name: Compilar para o FM-1
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/fm1-port]
+jobs:
+  fm1:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Ferramentas de python
+        run: pip install pillow
+      - name: Compilador da JieLi
+        run: |
+          sh base/tools/get_toolchain.sh "$HOME/.jieli"
+          echo "JIELI_TOOLCHAIN=$HOME/.jieli/toolchain" >> "$GITHUB_ENV"
+      - name: Banco padrao de timbres
+        run: node app/tools/gera_banco.js "$PWD/docs"
+      - name: Compilar (sem o piano eletrico, para caber na flash do FM-1)
+        run: |
+          set -o pipefail
+          python3 sim/compila_fm1.py --sem-rhodes 2>&1 | tee compila.log
+      - name: Guardar o resultado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage37-fm1
+          path: |
+            app/build/*.fwsc
+            app/build/*.bin
+            compila.log

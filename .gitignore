@@ -1,6 +1,8 @@
 # so entra o que esta liberado aqui embaixo: o resto da pasta e rascunho, audio de teste e ferramentas de terceiros
 /*
 !/.gitignore
+!/.github/
+!/FM1.md
 !/LICENSE
 !/CREDITS.md
 !/README.md
@@ -18,6 +20,7 @@
 !/web/wasm.c
 /sim/*
 !/sim/compila.py
+!/sim/compila_fm1.py
 !/sim/extrai_sdk.py
 !/sim/testa_fwpkg.js
 !/sim/testa_fwpkg.py

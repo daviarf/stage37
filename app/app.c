@@ -13,6 +13,22 @@
 #include "tela_arte.h"
 #include "banco_padrao.h"
 
+/* Versao para o M-VAVE FM-1 (nao testada em aparelho): sem pads, faders, rodas nem teclado de 37 teclas.
+ *   SELECT   timbre principal        ALGORITHM  camada (gira ate desligar)     PRESETS  tom (transpose)
+ *   K1..K4   pagina SOM: cutoff 1, cutoff 2, release, efeito
+ *            pagina MIX (botao FX): volume 1, volume 2, reverb 1, reverb 2
+ *   MASTER   volume geral            ENV  muda o que a oitava e o efeito ajustam (timbre ou camada)
+ *   SAVE     guarda os ajustes do timbre    EDIT 3 s  volta o timbre ao padrao   ARP  silencia as notas
+ * As notas vem das 27 teclas do aparelho ou por MIDI (USB, entrada de 3,5 mm), com velocidade, pedal e rodas. */
+#ifndef BOARD_SMK37
+#define BOARD_SMK37 0
+#endif
+#if BOARD_SMK37
+#define NKB SMK_NKEYBED
+#else
+#define NKB NKEYS
+#endif
+
 #define K_FUNDO RGB(6, 9, 8)
 #define K_CARTA RGB(18, 25, 22)
 #define K_LINHA RGB(38, 52, 45)
@@ -175,7 +191,7 @@ static void ev_put(uint32_t type, uint32_t v)
 
 /* ----------------------------------------------------------------- audio */
 static struct {
-    uint8_t key_note[SMK_NKEYBED];
+    uint8_t key_note[NKB];
     uint64_t held;
     uint32_t kb_note[4];
     int jack, midi_sus, sus;
@@ -185,6 +201,7 @@ static struct {
 static float gain_now;
 
 static void midi_ch(uint32_t st, uint32_t d1, uint32_t d2) { plat_midi_send((st >> 4) | st << 8 | d1 << 16 | d2 << 24, TO_USB); }
+#if BOARD_SMK37
 static void keybed_poll(void)
 {
     uint64_t hits = plat_keybed_hits(), now = plat_keybed(), off = au.held & ~now;
@@ -250,6 +267,30 @@ static void keybed_poll(void)
         }
     }
 }
+#else
+static void keybed_poll(void)                /* FM-1: as 27 teclas do aparelho (F3..G5), sem velocidade: toque fixo */
+{
+    uint32_t now = plat_keys(), held = (uint32_t)au.held, hits = now & ~held, off = held & ~now, k;
+    for (k = 0; (hits | off) && k < NKB; k++) {
+        uint32_t b = 1u << k, nt = au.key_note[k];
+        if (off & b) {
+            au.kb_note[nt >> 5] &= ~(1u << (nt & 31u));
+            pk_note_off((int)nt);
+            midi_ch(0x80u, nt, 0u);
+        }
+        if (hits & b) {
+            nt = (uint32_t)clamp(53 + (int)k + set.transp, 0, 127);
+            au.key_note[k] = (uint8_t)nt;
+            if (!set.ctrl)
+                pk_note_on((int)nt, touch_tab[100]);
+            midi_ch(0x90u, nt, touch_tab[100]);
+            au.kb_note[nt >> 5] |= 1u << (nt & 31u);
+        }
+    }
+    au.held = now;
+    au.jack = 0;                             /* o pedal e a roda chegam por MIDI */
+}
+#endif
 static void midi_poll(void)
 {
     uint32_t pkt;
@@ -293,8 +334,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     static float l[PK_BLK], r[PK_BLK];
     uint32_t s, i;
+#if BOARD_SMK37
     float g = master_g * 8300000.0f;
     (void)master_q12;
+#else
+    float g = (float)master_q12 * (1.0f / 4096.0f) * 6600000.0f;   /* no FM-1 o MASTER do aparelho e o volume geral */
+#endif
     for (s = 0; s + PK_BLK <= n; s += PK_BLK) {
         int sus;
         if (!(s & 63u)) {
@@ -346,6 +391,9 @@ void app_init(void)
     ctl_load();
     if (plat_store_load(OBJ_SETTINGS, &set, sizeof set) != (int)sizeof set || !settings_ok())
         settings_defaults();
+#if !BOARD_SMK37
+    set.ctrl = 0;                            /* sem pads e faders nao ha modo controlador */
+#endif
     apply();
     pk_leslie(set.fast);
     pk_part(0, set.main);
@@ -528,7 +576,7 @@ static void draw_layer(void)
         carta(6, 0, 228, 46, K_LINHA);
         carta(7, 1, 226, 44, K_FUNDO);
         cv_text(19, 15, &F_TXT, "+  CAMADA", K_TEXTO);
-        cv_text(228 - 9 - text_w(&F_TXT, "pads de baixo"), 15, &F_TXT, "pads de baixo", K_FRACO);
+        cv_text(228 - 9 - text_w(&F_TXT, BOARD_SMK37 ? "pads de baixo" : "gire ALGORITHM"), 15, &F_TXT, BOARD_SMK37 ? "pads de baixo" : "gire ALGORITHM", K_FRACO);
     } else {
         char t[16] = "";
         carta(6, 0, 228, 46, K_CARTA);
@@ -567,11 +615,19 @@ static void draw_knobs(void)
             val[i] = ui.cc[i];
         }
     } else if (ui.page) {
+#if BOARD_SMK37
         lab[0] = "SALA", lab[1] = "TOQUE", lab[2] = "TOM", lab[3] = "MASTER";
         val[0] = set.rsize;
         val[1] = set.curve == 3 ? 100 : 25 + 25 * set.curve;
         val[2] = set.transp;
         val[3] = set.master;
+#else
+        lab[0] = "VOL 1", lab[1] = "VOL 2", lab[2] = "REV 1", lab[3] = "REV 2";
+        val[0] = set.lmain;
+        val[1] = set.llayer;
+        val[2] = set.reverb;
+        val[3] = set.reverb2;
+#endif
     } else {
         lab[0] = "CUTOFF 1", lab[1] = "CUTOFF 2", lab[2] = "RELEASE", lab[3] = FXN[fx];
         val[0] = set.tone[set.main];
@@ -582,9 +638,11 @@ static void draw_knobs(void)
     cv_begin(240, 70, K_FUNDO);
     for (i = 0; i < 4; i++) {
         int32_t x = 8 + i * 58, a, b, pc = set.ctrl ? val[i] * 100 / 127 : val[i];
-        int p2 = !set.ctrl && ui.page;
+        int pg2 = !set.ctrl && ui.page, p2 = pg2 && BOARD_SMK37;
         char t[8] = "";
         on = set.ctrl || p2 || (i != 1 || set.layer != S_OFF) && (i != 2 || has_piano()) && (i != 3 || fx);
+        if (pg2 && !BOARD_SMK37)             /* FM-1, pagina MIX: so as da camada dependem dela */
+            on = i == 0 || i == 2 || set.layer != S_OFF;
         if (p2 && i == 2)
             pc = (set.transp + 12) * 100 / 24;
         for (b = 0; b < 44; b++)
@@ -605,6 +663,9 @@ static void draw_knobs(void)
     cv_blit(0, 172);
 }
 
+#if !BOARD_SMK37
+static void pads_light(void) {}              /* FM-1: nao tem pads */
+#else
 static void pads_light(void)
 {
     int i;
@@ -629,6 +690,7 @@ static void pads_light(void)
         }
     }
 }
+#endif
 static int is_organ(int s) { return pk_slot(s) && pk_slot(s)->type == T_ORGAN; }
 /* a camada mudou de timbre: a oitava dela e a que foi salva nesse timbre, ou a normal (nao herda a do timbre anterior) */
 static void layer_oct(void)
@@ -690,6 +752,7 @@ static void step(uint8_t *v, int e)
     changed();
     ui.knobs = 1;
 }
+#if BOARD_SMK37
 static void sent(const char *what, int n, int v)            /* modo controlador: mostra o que saiu */
 {
     ui.last[0][0] = ui.last[1][0] = 0;
@@ -770,8 +833,10 @@ static void input_ctrl(uint32_t pads)
         sent("FADER CC ", cm.fcc[i], clamp(v, 0, 127));
     }
 }
+#endif
 /* o botao de oitava fica aceso enquanto a oitava (da camada que as setas escolheram) estiver fora do lugar */
 static uint32_t oct_leds(int o) { return o < 0 ? 1u << B_OCTDN : o > 0 ? 1u << B_OCTUP : 0u; }
+#if BOARD_SMK37
 static void input(void)
 {
     uint32_t btn = plat_buttons(), sb = plat_smk_buttons(), hit = btn & ~ui.btn, sh = sb & ~ui.sbtn, pads = plat_pad_hits(), k;
@@ -929,6 +994,144 @@ static void input(void)
     plat_smk_leds(set.layer != S_OFF ? 1u << SB_LEFT | 1u << SB_RIGHT : 0u);
     plat_leds(btn | (set.fast ? 1u << B_LFO : 0u) | oct_leds(ui.edit && set.layer != S_OFF ? set.loct : set.moct), 0);
 }
+#else
+/* ---- FM-1: o mesmo som e os mesmos ajustes, nos controles que o aparelho tem (ver o quadro no alto) ---- */
+static void cycle_main(int e)                /* SELECT: o proximo timbre que existe (se for a camada, trocam de lugar) */
+{
+    int s = set.main, i, dir = e > 0 ? 1 : NSLOT - 1;
+    for (i = 0; i < NSLOT; i++) {
+        s = (s + dir) % NSLOT;
+        if (s != set.main && pk_slot(s)) {
+            choose(0, s);
+            return;
+        }
+    }
+}
+static void cycle_layer(int e)               /* ALGORITHM: desligada, e depois cada timbre menos o principal */
+{
+    int cand[NSLOT], n = 0, i, cur = -1, nxt;
+    for (i = 0; i < NSLOT; i++)
+        if (i != set.main && pk_slot(i)) {
+            if (i == set.layer)
+                cur = n;
+            cand[n++] = i;
+        }
+    if (!n)
+        return;
+    nxt = cur < 0 ? (e > 0 ? 0 : n - 1) : cur + (e > 0 ? 1 : -1);
+    if (nxt < 0 || nxt >= n) {
+        if (set.layer != S_OFF)
+            choose(1, set.layer);            /* o mesmo de novo: desliga */
+    } else {
+        choose(1, cand[nxt]);
+    }
+}
+static void save_timbre(void)                /* SAVE: guarda os ajustes do timbre principal */
+{
+    int s = set.main;
+    set.s_lvl[s] = set.lmain;
+    set.s_rev[s] = set.reverb;
+    set.s_rel[s] = set.release;
+    set.s_oct[s] = set.moct;
+    set.s_tone[s] = set.tone[s];
+    set.s_fx[s] = set.fx[s];
+    set.has |= (uint8_t)(1u << s);
+    changed();
+    app_say("TIMBRE", "AJUSTES SALVOS");
+}
+static void mix_step(uint8_t *v, int e, const char *name)
+{
+    step(v, e);
+    say_n(name, *v, 0);
+}
+static void input(void)
+{
+    uint32_t btn = plat_buttons(), hit = btn & ~ui.btn;
+    int e;
+    if (hit & (1u << B_OCTDN | 1u << B_OCTUP)) {
+        int d = hit >> B_OCTUP & 1u ? 1 : -1;
+        if (ui.edit && set.layer != S_OFF) {          /* ENV escolheu a camada: so a oitava dela */
+            set.loct = (int8_t)clamp(set.loct + d, -2, 2);
+            ev_put(EV_LOCT, (uint32_t)(set.loct + 2));
+            say_n("OITAVA DA CAMADA", set.loct, 1);
+        } else {
+            set.moct = (int8_t)clamp(set.moct + d, -2, 2);
+            ev_put(EV_MOCT, (uint32_t)(set.moct + 2));
+            if (set.layer != S_OFF)
+                say_n("OITAVA DO TIMBRE", set.moct, 1);
+        }
+        changed();
+        ui.head = ui.cards = 1;
+    }
+    if (hit >> B_FX & 1u) {                  /* FX: a tela dos knobs, SOM ou MIX */
+        ui.page ^= 1;
+        ui.knobs = 1;
+        app_say("KNOBS", ui.page ? "VOLUME E REVERB" : "SOM");
+    }
+    if (hit >> B_ARP & 1u)
+        ev_put(EV_OFF, 0);
+    if ((hit >> B_ENV & 1u) && set.layer != S_OFF) {
+        ui.edit ^= 1;
+        ui.cards = ui.knobs = 1;
+        app_say("AJUSTA", ui.edit ? "A CAMADA" : "O TIMBRE");
+    }
+    if (hit >> B_LFO & 1u) {                 /* Leslie */
+        set.fast ^= 1u;
+        changed();
+        app_say("LESLIE", set.fast ? "R\xC1PIDO" : "LENTO");
+    }
+    if (hit >> B_HOME & 1u) {                /* a carga do processador e as notas soando */
+        char t[24] = "";
+        num_(t, (int)plat_cpu_pct());
+        cat_(t, "% N");
+        num_(t, pk_voices());
+        cat_(t, " FALHAS ");
+        num_(t, (int)plat_xruns());
+        app_say("CPU", t);
+    }
+    if (hit >> B_SAVE & 1u)
+        save_timbre();
+    if (btn >> B_EDIT & 1u) {                /* EDIT 3 s: o timbre volta ao de fabrica */
+        if (!ui.rst_t)
+            ui.rst_t = plat_ms() | 1u, ui.rst_done = 0;
+        else if (!ui.rst_done && plat_ms() - ui.rst_t >= 3000u) {
+            ui.rst_done = 1;
+            set.has &= (uint8_t)~(1u << set.main);
+            slot_load(set.main, 0);
+            ev_put(EV_MOCT, (uint32_t)(set.moct + 2));
+            changed();
+            ui.head = ui.cards = ui.knobs = 1;
+            app_say("TIMBRE", "PADR\xC3O DE F\xC1" "BRICA");
+        }
+    } else {
+        ui.rst_t = 0;
+    }
+    ui.btn = btn;
+    if ((e = plat_enc(EN_SELECT)))
+        cycle_main(e);
+    if ((e = plat_enc(EN_ALGO)))
+        cycle_layer(e);
+    if ((e = plat_enc(EN_PRESET))) {         /* o tom, em semitoms (vale para as proximas notas) */
+        set.transp = (int8_t)clamp(set.transp + (e > 0 ? 1 : -1), -12, 12);
+        changed();
+        ui.head = 1;
+        say_n("TOM", set.transp, 1);
+    }
+    if (!ui.page) {                          /* pagina SOM */
+        if ((e = plat_enc(EN_K1))) step(&set.tone[set.main], e);
+        if ((e = plat_enc(EN_K2)) && set.layer != S_OFF) step(&set.tone[set.layer], e);
+        if ((e = plat_enc(EN_K3)) && has_piano()) step(&set.release, e);
+        if ((e = plat_enc(EN_K4))) step(&set.fx[edit_slot()], e);
+    } else {                                 /* pagina MIX */
+        if ((e = plat_enc(EN_K1))) mix_step(&set.lmain, e, "VOLUME 1");
+        if ((e = plat_enc(EN_K2)) && set.layer != S_OFF) mix_step(&set.llayer, e, "VOLUME LAYER");
+        if ((e = plat_enc(EN_K3))) mix_step(&set.reverb, e, "REVERB 1");
+        if ((e = plat_enc(EN_K4)) && set.layer != S_OFF) mix_step(&set.reverb2, e, "REVERB LAYER");
+    }
+    plat_leds(btn | (set.fast ? 1u << B_LFO : 0u) | (ui.page ? 1u << B_FX : 0u) |
+              oct_leds(ui.edit && set.layer != S_OFF ? set.loct : set.moct), 0);
+}
+#endif
 void app_input_only(void) { input(); }
 void app_ui_init(void)
 {
@@ -937,7 +1140,9 @@ void app_ui_init(void)
         ui.fad[i] = -1, ui.pot = -1, ui.hold_k = -1;
     for (i = 0; i < 7; i++)
         ui.cc[i] = 64;
+#if BOARD_SMK37
     plat_smk_pads(SMK_PADS_OWN);
+#endif
     plat_glow(1);
     pads_light();
     lcd_fill(0, 0, 240, 240, K_FUNDO);
