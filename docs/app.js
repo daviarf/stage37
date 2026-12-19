@@ -9,8 +9,8 @@
   const MODELOS = {
     pro: { nome: 'SMK-37 Pro', curto: 'SMK-37', prod: 'SMK-37 Pro_490101', dir: '', board: 'smk37', max: B.BANK_MAX },
     elite: { nome: 'SMK-37 Elite', curto: 'SMK-37', prod: 'SMK-37 Elite_490101', dir: 'elite/', board: 'smk37', max: B.BANK_MAX },
-    /* FM-1: 565 KB de espaco do app (0x8DFBC) menos o firmware basico (201460 B) menos uma folga */
-    fm1: { nome: 'FM-1', curto: 'FM-1', prod: 'FM-1_490101', dir: 'fm1/', board: 'fm1', max: 371 * 1024 },
+    /* FM-1: 565 KB de espaco do app (0x8DFBC) menos o firmware basico (195620 B) menos uma folga */
+    fm1: { nome: 'FM-1', curto: 'FM-1', prod: 'FM-1_4901010000', dir: 'fm1/', board: 'fm1', max: 376 * 1024 },
     mke: { nome: 'MKE-P37', curto: 'MKE-P37', prod: 'MKE-P37_490101', dir: 'mke/', board: 'smk37', max: B.BANK_MAX },
   };
   let modelo = 'pro';
