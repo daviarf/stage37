@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/fm1-port]
+    paths-ignore: ['docs/**']
 permissions:
   contents: write
 jobs:
@@ -32,6 +33,22 @@ jobs:
         run: |
           set -o pipefail
           python3 sim/compila_fm1.py --sem-rhodes 2>&1 | tee compila.log
+      - name: Guardar o pacote com banco para a Release
+        run: mkdir -p saida && cp app/build/stage37-1.0-fm1.fwsc saida/
+      - name: Variantes para o site (firmware sem banco)
+        run: |
+          set -o pipefail
+          mkdir -p docs/fw/fm1
+          python3 sim/compila_fm1.py --sem-banco --sem-rhodes --sem-orgao 2>&1 | tail -3
+          cp app/build/stage37.bin docs/fw/fm1/basico.bin; cp app/build/loader/ota.bin docs/fw/fm1/ota.bin
+          cp app/build/stage37-1.0-fm1.fwsc compara-basico.fwsc
+          python3 sim/compila_fm1.py --sem-banco --sem-rhodes 2>&1 | tail -1; cp app/build/stage37.bin docs/fw/fm1/sem-rhodes.bin
+          python3 sim/compila_fm1.py --sem-banco --sem-orgao 2>&1 | tail -1; cp app/build/stage37.bin docs/fw/fm1/sem-orgao.bin
+          python3 sim/compila_fm1.py --sem-banco 2>&1 | tail -1; cp app/build/stage37.bin docs/fw/fm1/completo.bin
+          ls -l docs/fw/fm1
+      - name: Conferir o pacote do site contra o de Python
+        continue-on-error: true
+        run: node sim/testa_fwpkg_fm1.js 2>&1 | tee teste-pacote.log
       - name: Guardar o resultado
         if: always()
         uses: actions/upload-artifact@v4
@@ -41,9 +58,17 @@ jobs:
             app/build/*.fwsc
             app/build/*.bin
             compila.log
+            teste-pacote.log
+            compara-basico.fwsc
       - name: Publicar o arquivo para baixar
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete fm1-teste --yes --cleanup-tag || true
-          gh release create fm1-teste app/build/*.fwsc --title "Stage 37 para o FM-1 (teste)" --notes "Versao de teste, nao testada no aparelho. Instale em casa." --target "$GITHUB_SHA"
+          gh release create fm1-teste saida/*.fwsc --title "Stage 37 para o FM-1 (teste)" --notes "Versao de teste, nao testada no aparelho. Instale em casa." --target "$GITHUB_SHA"
+      - name: Guardar os firmwares do site no repositorio
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
+          git add -f docs/fw/fm1
+          git commit -m "Firmwares do FM-1 para o site [skip ci]" || exit 0
+          git push origin HEAD:${GITHUB_REF_NAME}

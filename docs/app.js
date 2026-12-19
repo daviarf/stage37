@@ -9,6 +9,8 @@
   const MODELOS = {
     pro: { nome: 'SMK-37 Pro', curto: 'SMK-37', prod: 'SMK-37 Pro_490101', dir: '', board: 'smk37', max: B.BANK_MAX },
     elite: { nome: 'SMK-37 Elite', curto: 'SMK-37', prod: 'SMK-37 Elite_490101', dir: 'elite/', board: 'smk37', max: B.BANK_MAX },
+    /* FM-1: 565 KB de espaco do app (0x8DFBC) menos o firmware basico (201460 B) menos uma folga */
+    fm1: { nome: 'FM-1', curto: 'FM-1', prod: 'FM-1_490101', dir: 'fm1/', board: 'fm1', max: 371 * 1024 },
     mke: { nome: 'MKE-P37', curto: 'MKE-P37', prod: 'MKE-P37_490101', dir: 'mke/', board: 'smk37', max: B.BANK_MAX },
   };
   let modelo = 'pro';
@@ -459,8 +461,8 @@
   window.addEventListener('beforeunload', (e) => { if (gravando) { e.preventDefault(); e.returnValue = 'A instalação está em andamento.'; } });
   const ERRO = {
     notfound: 'Não achei o teclado. Confira o cabo USB e feche outros programas que usem o teclado (DAW, M-Flasher, outra aba).',
-    model: 'O aparelho ligado não é um SMK-37 Pro, SMK-37 Elite ou MKE-P37. Este firmware é só para esses modelos.',
-    open: 'Este aparelho está com um firmware que não aceita esta instalação. O Stage 37 é só para o SMK-37 Pro, o SMK-37 Elite e o MKE-P37.',
+    model: 'O aparelho ligado não é o modelo escolhido em "Meu teclado". Escolha o modelo certo e tente de novo.',
+    open: 'Este aparelho está com um firmware que não aceita esta instalação. O Stage 37 é só para o SMK-37 Pro, o SMK-37 Elite, o MKE-P37 e o FM-1. Se for o FM-1, ponha o firmware oficial de volta primeiro.',
     stopped: 'O teclado parou de responder antes de gravar. Nada foi escrito. Tente de novo.',
     lost: 'O cabo foi desligado. Ligue de novo e clique em Instalar outra vez.',
     noloader: 'O modo de atualização não apareceu. Tire e ponha o cabo USB e clique em Instalar de novo: o teclado fica esperando.',
@@ -624,6 +626,8 @@
     document.querySelectorAll('select.modelo').forEach((x) => { x.value = k; });
     document.querySelectorAll('.nm').forEach((x) => { x.textContent = MD().nome; });
     document.querySelectorAll('.nm0').forEach((x) => { x.textContent = MD().curto; });
+    document.body.classList.toggle('fm1', k === 'fm1');
+    document.querySelectorAll('.modelonota').forEach((x) => { x.textContent = k === 'fm1' ? 'FM-1: os 8 timbres ficam no botão SELECT (um de cada vez); a camada e o tom vêm do botão ALGORITHM e do PRESETS. Não existe modo controlador.' : ''; });
     desenha();
   }
   document.querySelectorAll('select.modelo').forEach((x) => { x.onchange = () => poeModelo(x.value); });

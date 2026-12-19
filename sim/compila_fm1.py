@@ -23,5 +23,13 @@ def read_conf(path):
     c["o2_cflags"] = list(c.get("o2_cflags", [])) + VAR
     return c
 build.read_conf = read_conf
+if "--sem-banco" in sys.argv:                 # o site cola o banco depois da imagem (pk_bank_ext)
+    sys.argv.remove("--sem-banco")
+    VAR.append("-DPK_BANK_EXT")
+    _gen = build.generate
+    def generate():
+        _gen()
+        (build.GEN / "banco_padrao.h").write_text("static const uint8_t BANCO_PADRAO[] __attribute__((aligned(4))) = {0, 0, 0, 0};\n")
+    build.generate = generate
 sys.argv = ["build.py", str(RAIZ / "app"), "--board", "fm1", "--release", "1.0-fm1", *sys.argv[1:]]
 sys.exit(build.main())

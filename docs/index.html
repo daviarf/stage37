@@ -166,6 +166,7 @@
   #msg { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--carta); border:1px solid var(--verde); color:var(--branco); padding:10px 16px;
     border-radius:10px; display:none; max-width:90vw; z-index:9; }
   @media (max-width:700px) { .pads { grid-template-columns:repeat(2, 1fr); } }
+  body.fm1 [data-aba~=controlador]:not([data-aba~=timbres]) { display:none !important; }
 </style>
 </head>
 <body>
@@ -194,7 +195,7 @@
   </section>
 
   <div data-aba="timbres controlador">
-  <div class="linha" style="margin:18px 0 0"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option></select></label><span class="sub modelonota"></span></div>
+  <div class="linha" style="margin:18px 0 0"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option><option value="fm1">M-VAVE FM-1</option></select></label><span class="sub modelonota"></span></div>
   <h2 data-aba="timbres">Seu <span class="nm0">SMK-37</span></h2>
   <h2 data-aba="controlador">Modo controlador</h2>
   <p class="sub" data-aba="controlador" style="margin:-4px 0 10px">Aqui você define o que o teclado manda por MIDI quando o botão GLOBE está ligado. O desenho mostra o que cada pad, knob e fader vai mandar; edite no painel logo abaixo. O mapa vai junto no arquivo de instalação.</p>
