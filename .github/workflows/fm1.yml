@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/fm1-port]
+permissions:
+  contents: write
 jobs:
   fm1:
     runs-on: ubuntu-22.04
@@ -39,3 +41,9 @@ jobs:
             app/build/*.fwsc
             app/build/*.bin
             compila.log
+      - name: Publicar o arquivo para baixar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fm1-teste --yes --cleanup-tag || true
+          gh release create fm1-teste app/build/*.fwsc --title "Stage 37 para o FM-1 (teste)" --notes "Versao de teste, nao testada no aparelho. Instale em casa." --target "$GITHUB_SHA"
