@@ -238,6 +238,13 @@
     const b = document.querySelectorAll('#botoes button')[1];
     if (b) b.classList.toggle('on', $('c_les').value === '1');
   }
+  /* FM-1: a camada se escolhe numa lista (no aparelho, pelo botao ALGORITHM) */
+  function fmcamera() {
+    const c = $('fmcam'); if (!c) return;
+    c.innerHTML = '<option value="-1">sem camada</option>' + pads.map((t, i) => (t && i !== sel ? `<option value="${i}">${i + 1} · ${t.name}</option>` : '')).join('');
+    c.value = cam >= 0 && cam !== sel && pads[cam] ? String(cam) : '-1';
+    c.onchange = () => { cam = +c.value; ouvindo = null; tudo(); };
+  }
   function smk() {
     const D = $('dpads');
     if (!D.children.length) {                        /* monta uma vez */
@@ -312,6 +319,7 @@
       return;
     }
     document.querySelectorAll('#knobs .kn').forEach((k, i) => { k.lastChild.textContent = KN[i][1]; k.classList.toggle('morto', !KN[i][0]); });
+    fmcamera();
     document.querySelectorAll('#faders .fd').forEach((f, i) => { f.firstChild.textContent = FD[i][1]; });
     [...D.children].forEach((d, i) => {
       const s = i & 7, t = pads[s], top = i < 8;

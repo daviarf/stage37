@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stage 37 · firmware de palco para o SMK-37</title>
+<title>Stage 37 · firmware de palco para o SMK-37 e o FM-1</title>
 <style>
   :root { --fundo:#060908; --carta:#121916; --linha:#26342d; --fraco:#7d9087; --texto:#c3d2ca; --branco:#f4faf6; --verde:#2ee670; --verde2:#104a2a; --alerta:#ffb547; }
   * { box-sizing: border-box; }
@@ -167,6 +167,15 @@
     border-radius:10px; display:none; max-width:90vw; z-index:9; }
   @media (max-width:700px) { .pads { grid-template-columns:repeat(2, 1fr); } }
   body.fm1 [data-aba~=controlador]:not([data-aba~=timbres]) { display:none !important; }
+  .txfm1 { display:none; }
+  body.fm1 .txfm1 { display:block; } body.fm1 .linha.txfm1 { display:flex; }
+  body.fm1 .txsmk { display:none; }
+  body.fm1 #abas a[href="#controlador"], body.fm1 #corpad { display:none !important; }
+  body.fm1 #smk { min-width:560px; }
+  body.fm1 #smk .cima { grid-template-columns:128px minmax(0, 1fr) minmax(0, 1fr); }
+  body.fm1 #smk .rodas, body.fm1 #smk #faders, body.fm1 #smk #botoes, body.fm1 #smk #botoes2, body.fm1 #smk .dp.baixo, body.fm1 #smk .kn:nth-child(n+5) { display:none; }
+  body.fm1 #smk .knobs { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+  body.fm1 #smk .dpads { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 </style>
 </head>
 <body>
@@ -179,8 +188,8 @@
 
   <section data-aba="inicio">
     <div class="heroi">
-      <h1>Seu SMK-37 vira um teclado de palco.</h1>
-      <p>O <b>Stage 37</b> é um firmware gratuito e aberto para os teclados M-VAVE <b>SMK-37 Pro</b>, <b>SMK-37 Elite</b> e <b>MKE-P37</b>. Você escolhe até 8 timbres, um para cada pad, soma dois em layer e ainda usa o teclado como controlador MIDI. Tudo montado aqui no site, do seu jeito.</p>
+      <h1>Seu <span class="nm0">SMK-37</span> vira um teclado de palco.</h1>
+      <p>O <b>Stage 37</b> é um firmware gratuito e aberto para os teclados M-VAVE <b>SMK-37 Pro</b>, <b>SMK-37 Elite</b>, <b>MKE-P37</b> e, em versão nova de teste, o <b>M-VAVE FM-1</b>. Você escolhe até 8 timbres, um para cada pad, soma dois em layer e ainda usa o teclado como controlador MIDI. Tudo montado aqui no site, do seu jeito.</p>
       <div class="linha"><a class="botao forte" href="#timbres">Montar o meu Stage 37</a><a class="botao" href="#instalar">Como instalar</a></div>
     </div>
     <div class="cards">
@@ -191,7 +200,7 @@
       <div><b>Ouça antes</b><p>O som desta página é o mesmo motor que roda dentro do teclado. Dá para tocar pelo computador ou com o próprio SMK-37 ligado no USB.</p></div>
       <div><b>Aberto e gratuito</b><p>Software livre (GPL-3.0), feito sobre o trabalho de outros projetos abertos. Os créditos estão na aba Sobre.</p></div>
     </div>
-    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Feito para o <b>SMK-37 Pro</b>, o <b>SMK-37 Elite</b> e o <b>MKE-P37</b>. As versões do Elite e do MKE-P37 são novas e ainda estão em teste. Instale por sua conta e sempre com backup: a aba Instalar mostra como. Esta é a versão 1.0: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
+    <p class="aviso">Firmware não oficial, sem ligação com a M-VAVE. Feito para o <b>SMK-37 Pro</b>, o <b>SMK-37 Elite</b>, o <b>MKE-P37</b> e o <b>FM-1</b>. As versões do Elite, do MKE-P37 e do FM-1 são novas e ainda estão em teste. Instale por sua conta e sempre com backup: a aba Instalar mostra como. Esta é a versão 1.0: em layer, as combinações mais pesadas (como órgão com piano) ainda podem dar pequenos estalos.</p>
   </section>
 
   <div data-aba="timbres controlador">
@@ -199,13 +208,14 @@
   <h2 data-aba="timbres">Seu <span class="nm0">SMK-37</span></h2>
   <h2 data-aba="controlador">Modo controlador</h2>
   <p class="sub" data-aba="controlador" style="margin:-4px 0 10px">Aqui você define o que o teclado manda por MIDI quando o botão GLOBE está ligado. O desenho mostra o que cada pad, knob e fader vai mandar; edite no painel logo abaixo. O mapa vai junto no arquivo de instalação.</p>
-  <p class="sub" data-aba="timbres" style="margin:-4px 0 10px">Pads de cima escolhem o timbre, pads de baixo o layer (segundo timbre somado). Use de 1 a 8 pads: pad livre não gasta memória, e o × tira o timbre. Pitch, modulation, knobs e faders funcionam (arraste para cima e para baixo). Toque com o mouse, com as teclas do computador (A W S E D F T G Y H U J K) ou ligue o SMK-37 pelo cabo USB.</p>
+  <p class="sub txsmk" data-aba="timbres" style="margin:-4px 0 10px">Pads de cima escolhem o timbre, pads de baixo o layer (segundo timbre somado). Use de 1 a 8 pads: pad livre não gasta memória, e o × tira o timbre. Pitch, modulation, knobs e faders funcionam (arraste para cima e para baixo). Toque com o mouse, com as teclas do computador (A W S E D F T G Y H U J K) ou ligue o SMK-37 pelo cabo USB.</p>
+  <p class="sub txfm1" data-aba="timbres" style="margin:-4px 0 10px">As 8 posições são os timbres que o botão <b>SELECT</b> do FM-1 percorre, na ordem. Use de 1 a 8: posição livre não gasta memória, e o × tira o timbre. A <b>camada</b> (um segundo timbre somado) você escolhe aqui embaixo e, no aparelho, com o botão <b>ALGORITHM</b>. Os 4 knobs do desenho são os K1 a K4 do FM-1 (arraste para cima e para baixo). Toque com o mouse, com as teclas do computador (A W S E D F T G Y H U J K) ou ligue o FM-1 pelo cabo USB.</p>
   <div class="pads" id="pads" style="display:none"></div>
   <div class="smkrola"><div id="smk">
     <div class="cima">
       <div>
         <div class="rodas"><div><div class="rot">Pitch</div><div class="roda" id="r_pitch"><i></i></div></div><div><div class="rot">Mod</div><div class="roda" id="r_mod"><i></i></div></div></div>
-        <div class="marca">SMK-37</div>
+        <div class="marca nm0">SMK-37</div>
       </div>
       <div><div class="visor" id="visor"></div><div class="botoes b6" id="botoes2"></div></div>
       <div><div class="knobs" id="knobs"></div><div class="dpads" id="dpads"></div></div>
@@ -213,6 +223,7 @@
     </div>
     <div id="tecl"></div>
   </div></div>
+  <div class="linha txfm1" data-aba="timbres"><label>Camada (segundo timbre somado): <select id="fmcam"></select></label></div>
   <div id="corpad" class="linha" data-aba="timbres"></div>
   <div class="barra" data-aba="timbres"><i id="uso"></i></div>
   <div class="linha sub" data-aba="timbres"><span id="usotxt"></span>
@@ -293,7 +304,7 @@
   </div>
 
   <h2>Enviar para o teclado</h2>
-  <p class="sub">Terminou de montar? Ligue o <span class="nm">SMK-37 Pro</span> pelo cabo USB e envie. O site grava o Stage 37 com estes timbres, as cores e o mapa do controlador. Funciona no Chrome ou no Edge, no computador e no Android; leva alguns minutos e o teclado reinicia sozinho.</p>
+  <p class="sub">Terminou de montar? Ligue o <span class="nm">SMK-37 Pro</span> pelo cabo USB e envie. O site grava o Stage 37 com estes timbres (e, nos SMK-37, as cores e o mapa do controlador). Funciona no Chrome ou no Edge, no computador e no Android; leva alguns minutos e o teclado reinicia sozinho.</p>
   <div class="linha"><button class="forte enviar">Enviar para o teclado</button><a href="#instalar" class="sub">Outras formas de instalar e o que fazer se der errado</a></div>
   <p class="sub noteclado"></p>
 
@@ -303,7 +314,8 @@
     <h2>Instalar no teclado</h2>
     <p class="aviso"><b>Antes de tudo:</b> o Stage 37 é um firmware não oficial e você instala por sua conta. Faça o backup do seu teclado antes. Com o backup guardado, dá para voltar ao que era.</p>
     <div class="linha" style="margin:10px 0"><label class="modelobox">Meu teclado: <select class="modelo"><option value="pro">SMK-37 Pro</option><option value="elite">SMK-37 Elite</option><option value="mke">MKE-P37</option></select></label><span class="sub">Cada modelo recebe o seu arquivo. Se o teclado ligado for outro, o site avisa e troca sozinho na hora de enviar.</span></div>
-    <p class="sub">Testado em aparelho de verdade: <b>SMK-37 Pro</b>. As versões do <b>SMK-37 Elite</b> e do <b>MKE-P37</b> são novas e ainda estão em teste: com elas, o backup pelo M-Flasher (opção B) é ainda mais importante.</p>
+    <div class="txfm1"><p class="aviso"><b>FM-1 (versão de teste, nunca testada em aparelho):</b> instale em casa, nunca perto de um culto. Para voltar ao original, abra <a href="https://thefirmwarehub.com/#official">thefirmwarehub.com/#official</a> e use <b>Back to official V15</b>. Se o FM-1 travar, segure <b>OCT−</b> ao ligar (modo de resgate por USB) e use <a href="https://thefirmwarehub.com/tools/rescue/">thefirmwarehub.com/tools/rescue</a>. O FM-1 precisa estar com o firmware oficial (não com outro firmware da comunidade) antes de instalar.</p></div>
+    <p class="sub txsmk">Testado em aparelho de verdade: <b>SMK-37 Pro</b>. As versões do <b>SMK-37 Elite</b> e do <b>MKE-P37</b> são novas e ainda estão em teste: com elas, o backup pelo M-Flasher (opção B) é ainda mais importante.</p>
     <h3>Opção A: direto por aqui, pelo cabo USB</h3>
     <p class="sub">Funciona no <b>Chrome</b> ou <b>Edge</b>, no computador e no <b>celular Android</b> (com um adaptador USB-OTG, se precisar). <b>No iPhone e no iPad não funciona</b>: o navegador deles não deixa falar com o teclado. O site grava o Stage 37 com os 8 pads, as cores e o mapa do controlador que você montou nas abas Timbres e Controlador.</p>
     <ol class="passos">
