@@ -185,13 +185,18 @@
       const liga = () => {
         midiNome = '';
         for (const i of acc.inputs.values()) {
-          midiNome = midiNome || i.name;
+          midiNome = midiNome ? midiNome + ', ' + i.name : i.name;
           i.onmidimessage = (e) => {
             const [s, a, b] = e.data, c = s & 0xF0;
             if (c === 0x90 && b) nota(a, true, b);
             else if (c === 0x80 || c === 0x90) nota(a, false);
             else if (c === 0xB0 && a === 64) M.send('sus', b >= 64 ? 1 : 0);
             else if (c === 0xB0 && a === 1) { wMod = b / 127; M.send('mod', wMod); rodas(); }
+            else if (c === 0xB0 && (a === 7 || a === 11)) poe(null, b / 127);                      /* volume / expressao */
+            else if (c === 0xB0 && a === 74) poe('c_tone', b / 127);                               /* brilho (cutoff) */
+            else if (c === 0xB0 && a === 91) poe('c_rev', b / 127);                                /* reverb */
+            else if (c === 0xB0 && a === 123) { for (let n = 0; n < 128; n++) nota(n, false); }    /* todas as notas desligadas */
+            else if (c === 0xC0 && !modoCtl && a < 8 && pads[a]) { sel = a; if (cam === a) cam = -1; ouvindo = null; tudo(); }   /* program change: troca o timbre (1 a 8) */
             else if (c === 0xE0) { wPitch = ((a | b << 7) - 8192) / 8192; M.send('bend', wPitch * 2); rodas(); }
           };
         }
